@@ -11,57 +11,29 @@ import { SignatureIntro, SkillDeck, ProjectStory } from "./ScrollStories";
 gsap.registerPlugin(ScrollTrigger);
 const projects = [
   {
-    id: "shortsflow",
-    name: "ShortsFlow AI",
-    category: "쇼츠 제작 자동화",
-    stack: "Python · FastAPI · React · PostgreSQL · n8n · FFmpeg · Whisper",
-    repo: "https://github.com/WONDongin/shortsflow-ai",
-    videoUrl: "https://www.youtube.com/watch?v=35-FUJ5Qymc",
-    technical: [
-      [
-        "영상 UUID로 작업과 결과물 연결",
-        "영상 메타데이터, 처리 상태, 결과 경로는 PostgreSQL에 저장하고 원본과 생성 파일은 로컬에서 관리합니다. 영상 UUID로 기존 작업과 결과를 다시 조회할 수 있습니다.",
-      ],
-      [
-        "자막 시간을 기준으로 쇼츠 구간 편집",
-        "Whisper로 음성을 전사하고, Mock 또는 GPT로 선택한 구간을 서버에서 검증합니다. FFmpeg로 구간을 자르고 클립 시작 시점에 맞춰 자막을 합성합니다.",
-      ],
-      [
-        "n8n으로 영상 처리 순서 자동화",
-        "웹훅으로 작업을 시작하고 음성 추출, 전사, 구간 분석, 렌더링을 순서대로 호출합니다. 화면에서 진행 상태와 완료·후보 없음·실패 결과를 확인할 수 있습니다.",
-      ],
-    ],
-  },
-  {
     id: "crm",
     name: "DIHS CRM",
     category: "교육 상담 고객 관리",
-    stack: "Java · Spring Boot · JPA · Next.js · MySQL",
+    stack: "Java · Spring Boot · JPA · Next.js · PostgreSQL",
     summary: "한 번의 상담 신청이,\n끊기지 않는 고객 이력으로.",
     description:
       "상담 신청부터 담당자 배정, 상담 기록과 수강 전환까지. 관리자와 상담사가 하나의 고객 흐름을 이어가는 웹 애플리케이션입니다.",
-    role: "관리자 기능 · 인증·권한 · 조회 개선 · CI · 화면 리디자인",
+    role: "관리자 기능 · 인증·권한 · 운영 자동화 · 조회 개선 · CI",
     repo: "https://github.com/WONDongin/project-crm",
-    videoUrl: "", // 유튜브 시연 영상 URL을 입력하세요.
-    flow: ["상담 신청", "담당자 배정", "상담 기록", "수강 전환"],
+    liveUrl: "https://dihs-crm.vercel.app/",
     technical: [
       [
-        "현재 담당자까지 확인하는 권한",
-        "JWT·HttpOnly Cookie 인증과 역할 검증에 더해, 현재 담당 고객과 기록 작성자를 서버에서 확인합니다.",
+        "고객 일괄 배정의 동시성·데이터 정합성",
+        "PESSIMISTIC_WRITE로 사용자→고객 순서 및 ID 오름차순으로 잠금을 획득해 교착 가능성을 줄입니다. 미배정 상태를 재검증하고 충돌 시 409 Conflict 및 전체 롤백으로 부분 배정을 방지합니다. 접수 기록을 IN 조건으로 일괄 조회하고, 고객 변경·기록 연결·알림 생성을 하나의 트랜잭션으로 처리합니다.",
       ],
       [
-        "고객과 상담 이력의 분리",
-        "Customer는 현재 상태를, ActivityLog는 누적 이력을 관리합니다. 재신청도 기존 고객의 이력으로 연결합니다.",
+        "역할과 담당 고객을 함께 검증",
+        "JWT를 HttpOnly 쿠키로 전달하고 서버에서 관리자·상담사 권한을 구분했습니다. 상담사는 현재 담당 고객에게만 접근하고, 상담 기록 수정 시에는 작성자도 확인합니다.",
       ],
       [
-        "조회와 검증을 함께 개선",
-        "서버 페이징과 @EntityGraph로 목록을 조회하고, GitHub Actions로 백엔드·프론트 검증을 자동화했습니다.",
+        "자동 알림과 중복 처리 방지",
+        "@Scheduled로 10분마다 미배정·미상담 고객을 탐지합니다. 조건에 맞는 고객 ID를 먼저 조회하고, 이벤트 키와 DB UNIQUE 제약으로 반복 실행 시 같은 알림이 생성되지 않도록 구현했습니다.",
       ],
-    ],
-    proof: "담당자가 바뀌어도, 권한은 현재 상태를 기준으로.",
-    images: [
-      ["/images/crm-current.webp", "DIHS CRM 고객 관리 화면"],
-      ["/images/crm-before.webp", "DIHS CRM 리디자인 이전 고객 관리 화면"],
     ],
   },
   {
@@ -95,35 +67,25 @@ const projects = [
     images: [],
   },
   {
-    id: "youth",
-    name: "지방청년",
-    category: "청년 지역 정착 지원 플랫폼",
-    stack: "Java · Spring Boot · QueryDSL · Next.js · MariaDB",
-    summary: "멘토의 활동이,\n다음 등급으로 이어지도록.",
-    description:
-      "정책 탐색과 지역 커뮤니티, 멘토링을 연결하는 웹 플랫폼입니다. 멘토 관리와 운영 자동화, 관리자 기능 및 인증을 담당했습니다.",
-    role: "멘토 관리·자동 승급 · 관리자 운영 · OAuth2·JWT 인증",
-    repo: "https://github.com/WONDongin/project-jibangyoung-groupware",
-    videoUrl: "https://youtu.be/9anicZNei0s?si=rW8naLL1Td8l-qot",
-    flow: ["멘토 신청", "관리자 승인", "활동 누적", "자동 승급"],
+    id: "shortsflow",
+    name: "ShortsFlow AI",
+    category: "쇼츠 제작 자동화",
+    stack: "Python · FastAPI · React · PostgreSQL · n8n · FFmpeg · Whisper",
+    repo: "https://github.com/WONDongin/shortsflow-ai",
+    videoUrl: "https://www.youtube.com/watch?v=35-FUJ5Qymc",
     technical: [
       [
-        "역할과 등급을 따로 설계",
-        "멘토 승인에 따른 역할 변경과, 활동 점수에 따른 등급 승급을 분리했습니다.",
+        "영상 UUID로 작업과 결과물 연결",
+        "영상 메타데이터, 처리 상태, 결과 경로는 PostgreSQL에 저장하고 원본과 생성 파일은 로컬에서 관리합니다. 영상 UUID로 기존 작업과 결과를 다시 조회할 수 있습니다.",
       ],
       [
-        "반복되는 운영 작업 자동화",
-        "활동 로그의 점수를 집계하고 @Scheduled로 승급 조건을 확인해 등급을 반영합니다.",
+        "자막 시간을 기준으로 쇼츠 구간 편집",
+        "Whisper로 음성을 전사하고, Mock 또는 GPT로 선택한 구간을 서버에서 검증합니다. FFmpeg로 구간을 자르고 클립 시작 시점에 맞춰 자막을 합성합니다.",
       ],
       [
-        "운영 기능과 변경 이력",
-        "QueryDSL 검색·페이징, 신고·정책·사용자 관리와 주요 관리자 행위의 Audit 로그를 구현했습니다.",
+        "n8n으로 영상 처리 순서 자동화",
+        "웹훅으로 작업을 시작하고 음성 추출, 전사, 구간 분석, 렌더링을 순서대로 호출합니다. 화면에서 진행 상태와 완료·후보 없음·실패 결과를 확인할 수 있습니다.",
       ],
-    ],
-    proof: "관리자의 반복 확인을, 활동 로그와 스케줄러로.",
-    images: [
-      ["/images/youth-main.webp", "지방청년 관리자 사용자 관리 화면"],
-      ["/images/youth-mentor.webp", "지방청년 관리자 신고 관리 화면"],
     ],
   },
 ];
@@ -173,22 +135,19 @@ const roleItems = {
     ["웹 화면·API 연동", "React 업로드 · 진행 상태 표시 · 결과물 다운로드"],
   ],
   crm: [
-    ["관리자 기능", "사용자 관리 · 담당자 배정 · 대시보드"],
-    ["인증·권한", "JWT · HttpOnly Cookie · 역할 검증"],
-    ["조회 개선·CI", "서버 페이징 · 연관 조회 · 자동 검증"],
-    ["화면 리디자인", "관리자·상담사 공통 레이아웃"],
+    [
+      "관리자 기능·운영 자동화",
+      "고객 일괄 배정 · 비관적 락 · 미상담 고객 자동 알림",
+    ],
+    ["인증·인가", "JWT 로그인 · 역할 및 담당 고객 기준 접근 제어"],
+    ["고객 목록 조회", "검색·필터 · 서버 페이징 · @EntityGraph로 N+1 방지"],
+    ["CI·배포", "GitHub Actions 테스트·빌드 · PostgreSQL 전환 · 운영 배포"],
   ],
   zipbob: [
     ["회원 인증", "JWT · Refresh Token · 이메일 인증"],
     ["회원 데이터", "즐겨찾기 · 최근 본 레시피 · 회원별 접근 제어"],
     ["관리자 기능", "메뉴·이미지·공통코드 관리 · 통계 대시보드"],
     ["앱 연동·자동 검증", "Flutter 주요 화면 · API 연동 · 테스트·CI"],
-  ],
-  youth: [
-    ["멘토 관리", "신청 · 승인 · 활동 · 자동 승급"],
-    ["관리자 운영", "사용자 · 신고 · 정책 관리"],
-    ["인증·권한", "OAuth2 · JWT · 역할 분리"],
-    ["조회·이력", "QueryDSL · 페이징 · Audit 로그"],
   ],
 };
 function RoleIcon({ index }) {
@@ -236,6 +195,45 @@ const shortsFlowScenes = [
 
 const shortsFlowPreviewStyles = `
   .story-shortsflow { background: #131025; }
+  .feature-preview-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+    width: 100%;
+  }
+  .feature-preview-reference {
+    min-width: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .feature-preview-screen {
+    position: absolute;
+    inset: 0;
+    min-width: 0;
+    min-height: 0;
+  }
+  .story-shortsflow .feature-preview-screen > .shortsflow-preview,
+  .story-shortsflow .feature-preview-screen > .crm-preview {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .feature-preview-screen > .shortsflow-preview::-webkit-scrollbar,
+  .feature-preview-screen > .crm-preview::-webkit-scrollbar {
+    display: none;
+  }
+  .feature-preview-screen > .shortsflow-preview {
+    display: flex;
+    flex-direction: column;
+  }
+  .feature-preview-screen .shortsflow-preview__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
   .story-shortsflow .shortsflow-preview {
     container-type: inline-size;
     background: radial-gradient(ellipse at 81% 23%, #241837, #0d0c14 63%);
@@ -427,11 +425,572 @@ function ShortsFlowPreview({ step }) {
   );
 }
 
-function ShortsFlowStory() {
+const crmScenes = [
+  {
+    title: "고객 일괄 배정",
+    heading: "여러 고객을 선택해\n한 상담사에게 배정합니다.",
+    description:
+      "미배정 고객을 최대 100명까지 한 번에 배정합니다.\n비관적 락으로 동시 요청을 제어하고, 충돌 시 전체 배정을 취소합니다.",
+    stack: "JPA PESSIMISTIC_WRITE · @Transactional · PostgreSQL",
+  },
+  {
+    title: "담당 고객 접근 제어",
+    heading: "로그인한 상담사는\n자신의 담당 고객만 봅니다.",
+    description:
+      "로그인 후 서버가 역할과 현재 담당자를 확인합니다.\n담당자가 바뀌면 이전 상담사의 고객 접근도 제한됩니다.",
+    stack: "Spring Security · JWT · HttpOnly Cookie",
+  },
+  {
+    title: "미상담 고객 자동 알림",
+    heading: "놓치기 쉬운 상담 업무를\n자동으로 확인합니다.",
+    description:
+      "24시간 이상 미배정 고객과 3일 이상 미상담 고객을 탐지합니다.\n스케줄러의 반복 실행에도 이벤트 키로 중복 알림을 방지합니다.",
+    stack: "Spring Scheduler · Spring Data JPA · PostgreSQL",
+  },
+];
+
+const crmPreviewStyles = `
+  .crm-preview {
+    container-type: inline-size;
+    width: 100%;
+    overflow: hidden;
+    background: #f1f2f4;
+    color: #172333;
+    border: 1px solid #aabbd65c;
+    border-radius: 14px;
+    box-shadow: 0 18px 55px #0005;
+    font-family: inherit;
+    text-align: left;
+    line-height: 1.45;
+  }
+  .crm-preview * { box-sizing: border-box; }
+  .crm-preview__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.46em;
+    white-space: nowrap;
+    font-size: 1.35em;
+    font-weight: 650;
+    letter-spacing: -.045em;
+  }
+  .crm-preview__brand b {
+    display: inline-grid;
+    place-items: center;
+    width: 1.45em;
+    height: 1.45em;
+    background: #075af6;
+    border-radius: .28em;
+    color: white;
+    font-weight: 900;
+  }
+  .crm-preview__brand em { color: #286be0; font-style: normal; }
+  .crm-preview__top {
+    display: flex;
+    align-items: center;
+    gap: 3%;
+    background: #fff;
+    font-size: clamp(7px, 1.65cqw, 12px);
+    padding: 0 4%;
+    border-bottom: 1px solid #e4e8ed;
+    height: clamp(26px, 6.5cqw, 46px);
+    white-space: nowrap;
+  }
+  .crm-preview__top nav {
+    display: flex;
+    align-items: stretch;
+    gap: 2.3cqw;
+    height: 100%;
+    color: #647184;
+  }
+  .crm-preview__top nav span { display: grid; place-items: center; }
+  .crm-preview__top nav .current {
+    color: #172333;
+    font-weight: 700;
+    border-bottom: 2px solid #3281ed;
+  }
+  .crm-preview__identity { margin-left: auto; color: #43536a; }
+  .crm-preview__body {
+    padding: 2.5%;
+    font-size: clamp(7px, 1.5cqw, 11px);
+  }
+  .crm-preview__title {
+    display: block;
+    font-size: 1.8em;
+    font-weight: 750;
+    letter-spacing: -.04em;
+  }
+  .crm-preview__description { color: #66768b; margin: .3em 0 .85em; }
+  .crm-preview__panel {
+    padding: 2%;
+    border-radius: .8em;
+    background: #fff;
+  }
+  .crm-preview__filters {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr 1fr 1fr auto;
+    gap: .65em;
+    align-items: end;
+    padding-bottom: .7em;
+    border-bottom: 1px solid #e4e8ed;
+  }
+  .crm-preview__filter { display: grid; min-width: 0; gap: .3em; }
+  .crm-preview__field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .35em;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #cfd5de;
+    border-radius: .45em;
+    color: #536176;
+    padding: .45em .5em;
+    white-space: nowrap;
+  }
+  .crm-preview__action {
+    display: inline-grid;
+    place-items: center;
+    background: #1962d3;
+    color: white;
+    border-radius: .5em;
+    padding: .55em .8em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .crm-preview__count {
+    display: block;
+    margin: .7em 0 .55em;
+    font-weight: 700;
+  }
+  .crm-preview__batch {
+    display: flex;
+    align-items: center;
+    gap: .65em;
+    padding: .5em;
+    border-radius: .5em;
+    background: #edf3fc;
+    color: #63748a;
+    margin-bottom: .45em;
+  }
+  .crm-preview__batch strong { color: #1962d3; }
+  .crm-preview__batch .crm-preview__field { margin-left: auto; }
+  .crm-preview__table {
+    width: 100%;
+    border-collapse: collapse;
+    color: #243246;
+    font-size: .95em;
+    table-layout: auto;
+  }
+  .crm-preview__table th,
+  .crm-preview__table td {
+    text-align: left;
+    padding: .65em .35em;
+    border-bottom: 1px solid #edf0f3;
+    white-space: nowrap;
+  }
+  .crm-preview__table th { color: #637184; font-weight: 500; font-size: .94em; }
+  .crm-preview__table td strong { font-weight: 750; }
+  .crm-preview__table tr.selected { background: #f0f6ff; }
+  .crm-preview__check {
+    display: inline-grid;
+    place-items: center;
+    width: 1.3em;
+    height: 1.3em;
+    border: 1px solid #bbc6d4;
+    border-radius: .18em;
+    background: white;
+    color: transparent;
+  }
+  .crm-preview__check.checked { background: #1962d3; border-color: #1962d3; color: white; }
+  .crm-preview__status { color: #2366c4; font-weight: 650; }
+  .crm-preview__pager { display: flex; justify-content: center; gap: .65em; margin-top: .65em; }
+  .crm-preview__pager span { display: grid; place-items: center; min-width: 2em; padding: .4em; color: #526175; }
+  .crm-preview__pager .current { background: #e9f1ff; color: #1962d3; border-radius: .4em; font-weight: 700; }
+  .crm-preview__login {
+    display: grid;
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    min-height: 100%;
+    font-size: clamp(8px, 1.8cqw, 13px);
+    background: #fff;
+  }
+  .crm-preview__login-brand {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 9% 8%;
+    color: #fff;
+    background: linear-gradient(145deg, #0863fa, #1230b0);
+  }
+  .crm-preview__login-brand::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 180%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ffffff0c;
+    top: 13%;
+    left: 45%;
+  }
+  .crm-preview__login-brand .crm-preview__brand em { color: inherit; }
+  .crm-preview__login-brand .crm-preview__brand b { background: #ffffff24; }
+  .crm-preview__login-brand strong {
+    display: block;
+    font-weight: 800;
+    font-size: 1.85em;
+    letter-spacing: -.045em;
+    line-height: 1.45;
+  }
+  .crm-preview__login-brand p { margin: .9em 0 0; color: #e2eeff; font-size: .95em; }
+  .crm-preview__login-brand small { color: #e2eeff; font-size: .8em; }
+  .crm-preview__login-form {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .7em;
+    padding: 7% 12%;
+  }
+  .crm-preview__login-form .crm-preview__title { font-size: 2em; }
+  .crm-preview__login-form .crm-preview__description { margin: -.7em 0 .6em; }
+  .crm-preview__login-form .crm-preview__field { padding: .65em .6em; }
+  .crm-preview__login-form .crm-preview__action { margin-top: .35em; }
+  .crm-preview__login-form small { color: #66768b; }
+  .crm-preview__login-form .crm-preview__link { color: #1962d3; font-size: .9em; }
+  .crm-preview__notifications {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    background: #f1f2f4;
+  }
+  .crm-preview__notifications .crm-preview__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .crm-preview__bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    color: #43536a;
+    margin-left: .3em;
+  }
+  .crm-preview__bell svg { width: 1.65em; height: 1.65em; }
+  .crm-preview__bell i {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: .55em;
+    height: .55em;
+    border-radius: 50%;
+    background: #1962d3;
+    border: 1px solid white;
+  }
+  .crm-preview__notification-panel {
+    align-self: flex-end;
+    width: min(100%, 440px);
+    border: 1px solid #e1e6ef;
+    border-radius: .8em;
+    background: #fff;
+    box-shadow: 0 8px 24px #152e491a;
+    padding: 1em;
+  }
+  .crm-preview__notification-heading,
+  .crm-preview__notification-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5em;
+  }
+  .crm-preview__notification-heading {
+    padding: .2em .2em .7em;
+    border-bottom: 1px solid #e8ecf1;
+  }
+  .crm-preview__notification-heading strong { font-size: 1.35em; }
+  .crm-preview__notification-heading span,
+  .crm-preview__notification-date { color: #758296; font-size: .9em; }
+  .crm-preview__notification-item {
+    position: relative;
+    padding: .8em 1.8em .8em .4em;
+    border-bottom: 1px solid #e8ecf1;
+  }
+  .crm-preview__notification-type {
+    color: #1962d3;
+    font-weight: 700;
+    display: block;
+    font-size: .95em;
+  }
+  .crm-preview__notification-message { display: block; margin: .35em 0; }
+  .crm-preview__notification-remove {
+    position: absolute;
+    top: .8em;
+    right: .25em;
+    color: #758296;
+  }
+  .crm-preview__notification-footer { padding: .7em .2em .1em; color: #536176; }
+  @container (max-width: 440px) {
+    .crm-preview__top nav span:not(.current) { display: none; }
+    .crm-preview__contact { display: none; }
+    .crm-preview__filters { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) auto; }
+    .crm-preview__filters .crm-preview__field { overflow: hidden; }
+    .crm-preview__login-form { padding: 10% 11%; }
+    .crm-preview__login-brand { gap: 1.5em; }
+  }
+`;
+
+function CrmBrand() {
+  return (
+    <span className="crm-preview__brand">
+      <b>D</b>
+      <span>
+        DIHS <em>CRM</em>
+      </span>
+    </span>
+  );
+}
+
+function CrmFilter({ label, value, select = false }) {
+  return (
+    <span className="crm-preview__filter">
+      <span>{label}</span>
+      <span className="crm-preview__field">
+        {value}
+        {select && <span aria-hidden="true">⌄</span>}
+      </span>
+    </span>
+  );
+}
+
+const crmSampleCustomers = [
+  ["김서연", "010-***-1234", "백엔드"],
+  ["이준호", "010-***-5678", "프론트엔드"],
+  ["박지민", "010-***-9012", "백엔드"],
+  ["최유나", "010-***-3456", "백엔드"],
+];
+
+function CrmNotificationPreview() {
+  const alerts = [
+    [
+      "미상담 고객",
+      "김서연 고객의 상담 기록이 3일 이상 없습니다.",
+      "2026-12-01 10:00",
+    ],
+    [
+      "미배정 고객",
+      "이준호 고객이 24시간 이상 미배정 상태입니다.",
+      "2026-12-01 10:00",
+    ],
+    [
+      "신규 상담 신청",
+      "박지민 고객이 상담을 신청했습니다.",
+      "2026-12-01 09:40",
+    ],
+  ];
+
+  return (
+    <div className="crm-preview" aria-label="DIHS CRM 관리자 알림 목록 예시">
+      <div className="crm-preview__notifications">
+        <div className="crm-preview__top">
+          <CrmBrand />
+          <nav aria-label="CRM 메뉴 예시">
+            <span className="current">대시보드</span>
+            <span>사용자 관리</span>
+            <span>고객 관리</span>
+          </nav>
+          <span className="crm-preview__identity">관리자 · 로그아웃</span>
+          <span className="crm-preview__bell" aria-label="읽지 않은 알림 있음">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
+            </svg>
+            <i aria-hidden="true" />
+          </span>
+        </div>
+        <div className="crm-preview__body">
+          <strong className="crm-preview__title">대시보드</strong>
+          <p className="crm-preview__description">
+            고객 상담 현황을 확인합니다.
+          </p>
+          <div className="crm-preview__notification-panel">
+            <div className="crm-preview__notification-heading">
+              <strong>알림</strong>
+              <span>전체 {alerts.length}건</span>
+            </div>
+            {alerts.map(([type, message, date]) => (
+              <div className="crm-preview__notification-item" key={message}>
+                <span className="crm-preview__notification-type">{type}</span>
+                <span className="crm-preview__notification-message">
+                  {message}
+                </span>
+                <span className="crm-preview__notification-date">{date}</span>
+                <span
+                  className="crm-preview__notification-remove"
+                  aria-hidden="true"
+                >
+                  ×
+                </span>
+              </div>
+            ))}
+            <div className="crm-preview__notification-footer">
+              <span>이전　1 / 1　다음</span>
+              <span>알림 전체 삭제</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CrmPreview({ step }) {
+  if (step === 2) return <CrmNotificationPreview />;
+  if (step === 1) {
+    return (
+      <div className="crm-preview" aria-label="DIHS CRM 로그인 화면 예시">
+        <div className="crm-preview__login">
+          <div className="crm-preview__login-brand">
+            <CrmBrand />
+            <div>
+              <strong>
+                상담의 시작부터,
+                <br />
+                다음 단계까지.
+              </strong>
+              <p>
+                고객과의 대화에 집중하세요.
+                <br />
+                상담 관리는 DIHS CRM이 함께합니다.
+              </p>
+            </div>
+            <small>교육 상담 고객 관리 시스템</small>
+          </div>
+          <div className="crm-preview__login-form">
+            <strong className="crm-preview__title">로그인</strong>
+            <p className="crm-preview__description">
+              관리자·상담사 계정으로 시작하세요.
+            </p>
+            <CrmFilter label="이메일" value="consultant@example.com" />
+            <CrmFilter label="비밀번호" value="••••••••" />
+            <span className="crm-preview__action">로그인</span>
+            <small>
+              계정이 필요하거나 로그인이 어려우신가요?
+              <br />
+              시스템 관리자에게 문의해 주세요.
+            </small>
+            <span className="crm-preview__link">상담 신청하기 →</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="crm-preview" aria-label="고객 일괄 배정 화면 예시">
+      <div className="crm-preview__top">
+        <CrmBrand />
+        <nav aria-label="CRM 메뉴 예시">
+          <span>대시보드</span>
+          <span>사용자 관리</span>
+          <span className="current">고객 관리</span>
+        </nav>
+        <span className="crm-preview__identity">관리자 · 로그아웃</span>
+      </div>
+      <div className="crm-preview__body">
+        <strong className="crm-preview__title">고객 관리</strong>
+        <p className="crm-preview__description">
+          전체 고객을 조회하고 담당 상담사를 배정합니다.
+        </p>
+        <div className="crm-preview__panel">
+          <div className="crm-preview__filters">
+            <CrmFilter label="이름·연락처" value="고객명 또는 연락처" />
+            <CrmFilter label="상태" value="전체 상태" select />
+            <CrmFilter label="관심 과정" value="전체 과정" select />
+            <CrmFilter label="담당자" value="전체 담당자" select />
+            <span className="crm-preview__action">검색</span>
+          </div>
+          <strong className="crm-preview__count">
+            전체 72명 · 1 / 8 페이지 · 페이지당 10명
+          </strong>
+          <div className="crm-preview__batch">
+            <span>
+              <strong>2명</strong> 선택
+            </span>
+            <span className="crm-preview__field">
+              김상담 상담사 <span aria-hidden="true">⌄</span>
+            </span>
+            <span className="crm-preview__action">일괄 배정</span>
+          </div>
+          <table className="crm-preview__table">
+            <thead>
+              <tr>
+                <th>
+                  <span className="crm-preview__check" aria-label="선택 안 함">
+                    ✓
+                  </span>
+                </th>
+                <th>고객명</th>
+                <th className="crm-preview__contact">연락처</th>
+                <th>관심 과정</th>
+                <th>상태</th>
+                <th>현재 담당자</th>
+              </tr>
+            </thead>
+            <tbody>
+              {crmSampleCustomers.map(([name, contact, course], index) => {
+                const selected = index < 2;
+                return (
+                  <tr key={name} className={selected ? "selected" : undefined}>
+                    <td>
+                      <span
+                        className={
+                          "crm-preview__check" + (selected ? " checked" : "")
+                        }
+                        aria-label={selected ? "선택됨" : "선택 안 함"}
+                      >
+                        ✓
+                      </span>
+                    </td>
+                    <td>
+                      <strong>{name}</strong>
+                    </td>
+                    <td className="crm-preview__contact">{contact}</td>
+                    <td>{course}</td>
+                    <td className="crm-preview__status">신규 상담 신청</td>
+                    <td>미지정</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <div className="crm-preview__pager" aria-label="페이지 표시 예시">
+            <span>‹</span>
+            <span className="current">1</span>
+            <span>2</span>
+            <span>3</span>
+            <span>›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FeatureStory({ crm = false }) {
+  const scenes = crm ? crmScenes : shortsFlowScenes;
   const story = useRef(null);
   const sticky = useRef(null);
   const [step, setStep] = useState(0);
-  const scene = shortsFlowScenes[step];
+  const scene = scenes[step];
   const [firstLine, secondLine] = scene.heading.split("\n");
 
   useEffect(() => {
@@ -446,8 +1005,8 @@ function ShortsFlowStory() {
       const distance = section.offsetHeight - panel.offsetHeight;
       if (distance <= 0) return;
       const progress = -section.getBoundingClientRect().top / distance;
-      const index = Math.floor(progress * shortsFlowScenes.length);
-      setStep(Math.max(0, Math.min(shortsFlowScenes.length - 1, index)));
+      const index = Math.floor(progress * scenes.length);
+      setStep(Math.max(0, Math.min(scenes.length - 1, index)));
     }
 
     function queueUpdate() {
@@ -467,7 +1026,7 @@ function ShortsFlowStory() {
       motion.removeEventListener("change", queueUpdate);
       observer.disconnect();
     };
-  }, []);
+  }, [scenes]);
 
   function selectStep(index) {
     setStep(index);
@@ -479,7 +1038,7 @@ function ShortsFlowStory() {
       top:
         window.scrollY +
         section.getBoundingClientRect().top +
-        (distance * (index + 0.5)) / shortsFlowScenes.length,
+        (distance * (index + 0.5)) / scenes.length,
       behavior: "instant",
     });
   }
@@ -488,9 +1047,10 @@ function ShortsFlowStory() {
     <section
       ref={story}
       className="project-story story-shortsflow"
-      aria-label="ShortsFlow AI 사용 흐름"
+      aria-label={crm ? "DIHS CRM 주요 구현" : "ShortsFlow AI 사용 흐름"}
     >
       <style>{shortsFlowPreviewStyles}</style>
+      {crm && <style>{crmPreviewStyles}</style>}
       <div ref={sticky} className="story-sticky frame">
         <div className="story-copy">
           <span className="story-kicker">
@@ -501,14 +1061,21 @@ function ShortsFlowStory() {
             <br />
             {secondLine}
           </h4>
-          <p>{scene.description}</p>
+          <p>
+            {scene.description.split("\n").map((line, index) => (
+              <React.Fragment key={index}>
+                {index > 0 && <br />}
+                {line}
+              </React.Fragment>
+            ))}
+          </p>
           <div className="story-tech">{scene.stack}</div>
           <div
             className="story-controls"
             role="group"
             aria-label="시연 단계 선택"
           >
-            {shortsFlowScenes.map(({ title }, index) => (
+            {scenes.map(({ title }, index) => (
               <button
                 key={title}
                 type="button"
@@ -525,13 +1092,26 @@ function ShortsFlowStory() {
         </div>
         <div className="device-stage">
           <span className="stage-word" aria-hidden="true">
-            EDIT.
+            {crm ? "" : "EDIT."}
           </span>
           <div className={"device-tilt step-" + step}>
-            <ShortsFlowPreview step={step} />
+            <div className="feature-preview-frame">
+              <div className="feature-preview-reference" aria-hidden="true">
+                <ShortsFlowPreview step={0} />
+              </div>
+              <div className="feature-preview-screen">
+                {crm ? (
+                  <CrmPreview step={step} />
+                ) : (
+                  <ShortsFlowPreview step={step} />
+                )}
+              </div>
+            </div>
           </div>
           <span className="example-label">
-            기능 흐름을 설명하기 위한 예시 UI · 샘플 데이터
+            {crm
+              ? "DIHS CRM 화면 재현 · 샘플 데이터"
+              : "기능 흐름을 설명하기 위한 예시 UI · 샘플 데이터"}
           </span>
         </div>
       </div>
@@ -570,8 +1150,7 @@ function ProjectCards({ project: p }) {
         <h4>직접 만든 부분들</h4>
         <span>
           {p.name}
-          {p.id !== "shortsflow" &&
-            (p.id === "youth" ? " / 4인 협업" : " / 2인 협업")}
+          {p.id !== "shortsflow" && " / 2인 협업"}
         </span>
       </header>
       <div className="airy-row">
@@ -617,11 +1196,12 @@ function ProjectCards({ project: p }) {
         <div>
           <h6>{p.name}</h6>
           <span className="deploy-status">
-            {p.id === "zipbob" ? (
+            {p.liveUrl ? (
               <>
                 서비스 운영 중
                 <br />
-                프론트 Vercel · 백엔드 Render · DB Neon · 메일 Brevo
+                프론트 Vercel · 백엔드 Render · DB Neon
+                {p.id === "zipbob" && " · 메일 Brevo"}
               </>
             ) : (
               "유튜브를 통해 주요 기능 시연 영상을 확인하세요."
@@ -629,7 +1209,7 @@ function ProjectCards({ project: p }) {
           </span>
         </div>
         <div className="destination-actions">
-          {p.id !== "zipbob" &&
+          {!p.liveUrl &&
             (p.videoUrl ? (
               <ExternalLink href={p.videoUrl}>시연 영상 ↗</ExternalLink>
             ) : (
@@ -637,7 +1217,7 @@ function ProjectCards({ project: p }) {
                 시연 영상 ↗
               </button>
             ))}
-          {p.id === "zipbob" && p.liveUrl && (
+          {p.liveUrl && (
             <ExternalLink href={p.liveUrl}>라이브 서비스 ↗</ExternalLink>
           )}
           <ExternalLink href={p.repo}>GitHub ↗</ExternalLink>
@@ -934,8 +1514,8 @@ function App() {
                     <span className="sr-only">{p.name} GitHub 새 창</span>
                   </ExternalLink>
                 </div>
-                {p.id === "shortsflow" ? (
-                  <ShortsFlowStory />
+                {p.id !== "zipbob" ? (
+                  <FeatureStory crm={p.id === "crm"} />
                 ) : (
                   <ProjectStory project={p} />
                 )}
@@ -1031,5 +1611,4 @@ function App() {
     </div>
   );
 }
-
 createRoot(document.getElementById("root")).render(<App />);
