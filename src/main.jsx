@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,6 +9,989 @@ import CareerTimeline from "./CareerTimeline";
 import { SignatureIntro, SkillDeck, ProjectStory } from "./ScrollStories";
 
 gsap.registerPlugin(ScrollTrigger);
+const crmImplementationStyles = `
+.crm-detail-section {
+  margin-bottom: clamp(66px, 9vw, 130px);
+  scroll-margin-top: 36px;
+}
+
+.crm-detail-section > h5 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: clamp(24px, 4vw, 46px);
+}
+
+.crm-detail-section > h5 small { margin: 0; }
+.crm-detail-list, .crm-lock-lanes, .crm-event-runs { list-style: none; margin: 0; padding: 0; }
+.crm-detail-list { display: grid; gap: clamp(14px, 2vw, 24px); }
+
+.crm-detail-case {
+  --ink: #f8efff;
+  --muted: #d3bddf;
+  --accent: #dcc8f2;
+  --rule: #725d82;
+  --surface: #271d36;
+  --gradient: linear-gradient(135deg, #1c172b, #332449);
+  display: grid;
+  gap: clamp(24px, 3.2vw, 38px);
+  padding: clamp(23px, 4vw, 54px);
+  min-width: 0;
+  background-color: var(--surface);
+  background-image: var(--gradient);
+  color: var(--ink);
+}
+
+.crm-detail-case:nth-child(2) {
+  --gradient: linear-gradient(135deg, #241a35, #3d2b54);
+}
+
+.crm-detail-case:nth-child(3) {
+  --gradient: linear-gradient(135deg, #251b34, #342347);
+}
+
+.crm-detail-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, 0.94fr);
+  align-items: center;
+  gap: clamp(15px, 4vw, 40px);
+}
+
+.crm-detail-title > span { display: block; color: var(--accent); font-size: 12px; letter-spacing: 0.15em; }
+.crm-detail-title b { margin-right: 8px; font-variant-numeric: tabular-nums; }
+.airy-details .crm-detail-title h6 {
+  margin: 24px 0 0;
+  color: var(--ink);
+  font-size: clamp(26px, 3.2vw, 45px);
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  line-height: 1.38;
+  word-break: keep-all;
+}
+
+.airy-details .crm-detail-case:nth-child(3) .crm-detail-title h6 { margin-top: 28px; }
+
+.crm-heading-note {
+  position: relative;
+  border-inline-start: 1px solid var(--rule);
+  padding-inline-start: 15px;
+}
+.crm-heading-note::before {
+  position: absolute;
+  inset: 7px auto auto -3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: "";
+}
+.crm-heading-note > span { display: block; margin-bottom: 4px; color: var(--accent); font-size: 13px; }
+.airy-details .crm-detail-summary {
+  max-width: 100%;
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: clamp(13px, 1.18vw, 16px);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+.crm-detail-diagram { min-width: 0; margin: 0; }
+.crm-detail-diagram figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.crm-diagram-assignment { --lock-gap: clamp(24px, 3vw, 42px); }
+
+.crm-lock-axis {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 8px calc(clamp(62px, 7vw, 95px) + var(--lock-gap));
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.crm-lock-signal { display: block; position: absolute; inset: auto 0 -1px; height: 1px; background: var(--rule); transform-origin: left; }
+.crm-lock-lanes { display: grid; gap: 13px; }
+.crm-lock-lane { display: grid; grid-template-columns: clamp(62px, 7vw, 95px) repeat(5, minmax(0, 1fr)); align-items: stretch; gap: var(--lock-gap); }
+.crm-lane-label { align-self: center; font-size: 15px; }
+.crm-lock-phase {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 7px 10px;
+  text-align: center;
+  background: #443554;
+  color: var(--ink);
+  font-size: clamp(12px, 1.2vw, 15px);
+  font-weight: 650;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.crm-lock-phase:not(:last-child)::after {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: var(--lock-gap);
+  transform: translateY(-50%);
+  color: var(--accent);
+  content: "→";
+  font-size: clamp(14px, 1.55vw, 21px);
+  font-weight: 400;
+  line-height: 1;
+}
+.crm-lock-phase > span, .crm-lock-phase small { white-space: nowrap; }
+.crm-lock-phase small { font-size: 11px; font-weight: 500; }
+.crm-lock-phase.crm-lock-wait { grid-column: span 3; color: var(--muted); background: transparent; outline: 1px dashed #a48cb7; outline-offset: -1px; }
+.crm-lock-phase.crm-lock-saved { color: #f8efff; background: #5b4372; }
+.crm-lock-phase.crm-lock-conflict { color: #f7e8ff; background: #644674; }
+
+.crm-auth-flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(14px, 2.1vw, 28px);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.zipbob-detail-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.crm-auth-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  padding: clamp(12px, 1.6vw, 20px);
+  border: 1px solid var(--rule);
+  background: #21192f;
+}
+
+.crm-diagram-access .crm-auth-step:nth-child(4),
+.zipbob-detail-flow .crm-auth-step:nth-child(3) {
+  border-color: #b596cd;
+  background: #453257;
+}
+
+.crm-auth-step:not(:last-child)::after {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: clamp(14px, 2.1vw, 28px);
+  transform: translateY(-50%);
+  color: var(--accent);
+  text-align: center;
+  content: "→";
+}
+
+.crm-auth-step > span { color: var(--accent); font-size: 12px; }
+.crm-auth-step strong { font-size: clamp(13px, 1.2vw, 17px); line-height: 1.35; }
+.airy-details .crm-auth-step p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+.crm-auth-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.crm-auth-outcome strong {
+  padding: 4px 9px;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.crm-auth-outcome strong:last-child {
+  border-color: #a287bb;
+  background: #453257;
+}
+
+@media (max-width: 760px) {
+  .crm-auth-flow { grid-template-columns: 1fr; gap: 18px; }
+  .crm-auth-step:not(:last-child)::after {
+    top: 100%;
+    left: 50%;
+    width: auto;
+    transform: translateX(-50%) rotate(90deg);
+  }
+}
+
+.crm-event-ledger { display: grid; grid-template-columns: minmax(0, 1fr) minmax(104px, max-content); align-items: end; gap: clamp(14px, 4vw, 52px); max-width: 1060px; margin-inline: auto; }
+.crm-event-history { min-width: 0; }
+.crm-key-breakdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.05fr);
+  margin: 0 0 17px;
+  padding: 14px 0 13px;
+  border: 1px solid #655771;
+  border-radius: 5px;
+  background: #332741;
+  color: #fff;
+}
+.crm-key-breakdown > div { display: grid; justify-items: center; gap: 5px; min-width: 0; padding: 0 8px; text-align: center; }
+.crm-key-breakdown dt { font-size: 12px; color: #ded1e6; }
+.crm-key-breakdown dd { display: grid; justify-items: center; gap: 4px; min-width: 0; margin: 0; }
+.crm-key-breakdown code { display: inline-block; padding: 3px 7px; border-radius: 3px; background: #473655; color: #f4e7ff; font: clamp(11px, 1.1vw, 15px)/1.3 ui-monospace, monospace !important; overflow-wrap: anywhere; }
+.crm-event-runs { border-top: 1px solid var(--rule); }
+.crm-event-run { display: grid; grid-template-columns: clamp(60px, 10vw, 120px) minmax(0,1fr) auto; align-items: center; gap: 7px; min-height: 40px; padding-block: 7px; border-bottom: 1px solid var(--rule); font-size: clamp(12px, 1.15vw, 14px); }
+.crm-event-run code { color: #efe0ff; font-size: clamp(11px, 1.2vw, 15px); overflow-wrap: anywhere; }
+.crm-event-run > strong { color: #e5d2f6; font-weight: 500; }
+.crm-event-total { display: grid; align-content: center; gap: 6px; min-height: 80px; border-inline-start: 1px solid var(--rule); padding-inline-start: clamp(10px, 2vw, 24px); color: var(--accent); white-space: nowrap; line-height: 1; }
+.crm-event-total > span { font-size: 13px; }
+.crm-event-count { font-size: clamp(43px, 7vw, 76px); font-weight: 700; font-variant-numeric: tabular-nums; }
+.crm-event-total small { margin-left: 2px; font-size: 15px; }
+
+@media (max-width: 720px) {
+  .crm-detail-copy { grid-template-columns: 1fr; }
+  .crm-lock-axis { margin-left: 0; }
+  .crm-diagram-assignment { --lock-gap: 15px; }
+  .crm-lock-lane { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--lock-gap); }
+  .crm-lane-label { grid-column: 1 / -1; }
+  .crm-lock-phase { padding-inline: 5px; }
+  .crm-lock-conflict > span { font-size: 11px; }
+  .crm-lock-phase.crm-lock-wait { grid-column: auto; }
+}
+
+@media (max-width: 440px) {
+  .crm-event-run { grid-template-columns: minmax(0,1fr) auto; }
+  .crm-event-run code { grid-row: 2; grid-column: 1 / -1; }
+  .crm-event-run > strong { grid-column: 2; grid-row: 1; }
+  .crm-event-ledger { grid-template-columns: minmax(0,1fr) auto; }
+  .crm-key-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 8px; }
+  .crm-key-breakdown > div:last-child { grid-column: 1 / -1; padding-top: 5px; }
+  .crm-key-breakdown code { font-size: 10px !important; }
+}
+
+.crm-event-count { display: inline-block; }
+
+#shortsflow-implementation .shorts-detail-mono {
+  font-family: ui-monospace, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.shorts-detail-track,
+.shorts-detail-file {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  padding-block: 10px;
+  border-top: 1px solid var(--rule);
+}
+.shorts-detail-track { grid-template-columns: 130px minmax(0, 1fr) max-content; }
+.shorts-detail-track:last-child,
+.shorts-detail-file:last-child { border-bottom: 1px solid var(--rule); }
+.shorts-detail-track strong { display: block; font-size: 14px; font-weight: 550; }
+.shorts-detail-track small,
+.shorts-detail-track em,
+.shorts-detail-track span,
+.shorts-detail-time-meta { color: var(--muted); font-size: 12px; font-style: normal; }
+.shorts-detail-source, .shorts-detail-frame { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+.shorts-detail-source svg { width: 20px; height: 20px; color: var(--accent); }
+.shorts-detail-frame .shorts-detail-still { width: 64px; aspect-ratio: 16 / 9; border: 1px solid var(--rule); }
+.shorts-detail-still { display: block; height: auto; width: 100%; }
+.shorts-detail-wave { display: block; width: 100%; height: 34px; background: #1a1425; stroke: #c9a6ef; stroke-width: 1.7; }
+.shorts-detail-axis { position: relative; margin-top: 24px; height: 97px; border-top: 1px solid var(--rule); }
+.shorts-detail-ticks { position: absolute; inset: -21px 0 auto; color: var(--muted); font-size: 11px; }
+.shorts-detail-ticks span { position: absolute; left: var(--tick); transform: translateX(-50%); white-space: nowrap; }
+.shorts-detail-ticks span:first-child { transform: none; }
+.shorts-detail-ticks span:last-child { transform: translateX(-100%); }
+.shorts-detail-selection { position: absolute; top: -1px; left: 33.3333%; width: 25%; height: 87px; border-inline: 1px solid #d4b7f0; background: #b891df30; }
+.shorts-detail-selection::before,
+.shorts-detail-selection::after { position: absolute; content: ""; width: 5px; height: 9px; top: -4px; background: #dfc3fb; }
+.shorts-detail-selection::before { left: -3px; }
+.shorts-detail-selection::after { right: -3px; }
+.shorts-detail-selection span { display: block; margin: 8px 9px; white-space: nowrap; font-size: 11px; }
+.shorts-detail-cues { position: absolute; inset: 37px 0 auto; display: grid; grid-template-columns: 5fr 8fr 7fr 7fr 8fr 10fr 8fr 7fr; gap: 3px; }
+.shorts-detail-cues span { min-width: 0; display: grid; place-items: center; height: 35px; background: #463754; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; }
+.shorts-detail-cues .shorts-detail-chosen { background: #d6bcee; color: #2c1b3e; font-weight: 650; }
+.shorts-detail-time-meta { display: flex; justify-content: space-between; gap: 12px; }
+.shorts-detail-time-meta strong { color: var(--ink); font-weight: 550; }
+.shorts-detail-exports { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36%); gap: clamp(16px, 4vw, 40px); align-items: center; }
+.shorts-detail-files > span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.shorts-detail-files dl, .shorts-detail-files dd { margin: 0; }
+.shorts-detail-file { grid-template-columns: 52px 1fr; font-size: 13px; }
+.shorts-detail-file dt { color: var(--accent); }
+.shorts-detail-file dd { color: var(--muted); }
+.shorts-detail-screen { position: relative; border: 1px solid var(--rule); overflow: hidden; }
+.shorts-detail-screen::after { content: ""; position: absolute; inset: 46% 0 0; background: linear-gradient(transparent, #1b142acb); }
+.shorts-detail-subtitle { position: absolute; inset: auto 5% 9%; text-align: center; color: #fff9ff; z-index: 1; font-size: clamp(10px, 1vw, 14px); font-weight: 650; }
+.shorts-detail-preview-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; color: var(--muted); font-size: 10px; }
+@media (max-width: 600px) {
+  .shorts-detail-track { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; }
+  .shorts-detail-track > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .shorts-detail-track > em { grid-column: 2; grid-row: 1; text-align: right; }
+  .shorts-detail-exports { grid-template-columns: minmax(0, 1fr); }
+  .shorts-detail-cues span { font-size: 9px; }
+}
+@media (max-width: 390px) {
+  .shorts-detail-selection span { margin-inline: 4px; font-size: 9px; }
+  .shorts-detail-ticks span:nth-child(even) { display: none; }
+}
+`;
+
+const notificationKeyParts = [
+  ["미상담 알림", "overdue"],
+  ["배정 알림 ID", "42"],
+  ["미상담 기준 시각", "2026-12-01T09:30:15"],
+];
+const eventKey = notificationKeyParts.map(([, value]) => value).join(":");
+
+const crmImplementationCases = [
+  {
+    title: "같은 고객, 한 번만 배정.",
+    category: "고객 일괄 배정",
+    technical: "비관적 락 · 고객 ID 오름차순 · 409 롤백",
+    description: "고객 ID순으로 잠가 데드락 위험을 줄입니다.",
+    diagram: AssignmentDiagram,
+  },
+  {
+    title: "JWT 인증부터 고객 접근 제어까지",
+    category: "인증·인가",
+    technical: "JWT · HttpOnly Cookie · Spring Security",
+    description: "토큰과 계정 상태를 검증하고 담당 고객만 조회합니다.",
+    diagram: AccessDiagram,
+  },
+  {
+    title: "두 번 감지해도 저장은 한 번",
+    category: "자동 알림",
+    technical: "스케줄러 · 이벤트 키 · DB UNIQUE",
+    description: "수신자별로 같은 알림은 한 건만 저장합니다.",
+    diagram: NotificationDiagram,
+  },
+];
+
+function Workflow({ caption, variant, animate, children }) {
+  const figure = useRef(null);
+
+  useLayoutEffect(() => {
+    const element = figure.current;
+    const media = gsap.matchMedia();
+
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const timeline = gsap.timeline({
+        paused: true,
+        defaults: { ease: "power2.out" },
+      });
+      const reset = animate(timeline, gsap.utils.selector(element));
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (
+            !entries.some(
+              (entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5,
+            )
+          )
+            return;
+          observer.disconnect();
+          timeline.play(0);
+        },
+        { threshold: 0.5 },
+      );
+      observer.observe(element);
+      return () => {
+        observer.disconnect();
+        reset?.();
+      };
+    });
+
+    return () => media.revert();
+  }, [animate]);
+
+  return (
+    <figure
+      className={`crm-detail-diagram crm-diagram-${variant}`}
+      ref={figure}
+    >
+      <figcaption>{caption}</figcaption>
+      {children}
+    </figure>
+  );
+}
+
+function animateAssignment(timeline, select) {
+  const [lock, check, commit, wait, recheck, conflict] =
+    select(".crm-lock-phase");
+  const signal = select(".crm-lock-signal");
+  gsap.set([lock, check, commit, wait, recheck, conflict], {
+    autoAlpha: 0,
+    y: 6,
+  });
+  gsap.set(signal, { scaleX: 0 });
+
+  timeline
+    .to(signal, { scaleX: 1, duration: 1.95, ease: "none" }, 0.12)
+    .to([lock, wait], { autoAlpha: 1, y: 0, duration: 0.26 }, 0.12)
+    .to(check, { autoAlpha: 1, y: 0, duration: 0.28 }, 0.47)
+    .to(commit, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.87)
+    .to(recheck, { autoAlpha: 1, y: 0, duration: 0.28 }, 1.33)
+    .to(conflict, { autoAlpha: 1, y: 0, duration: 0.32 }, 1.72);
+}
+
+function AssignmentDiagram() {
+  return (
+    <Workflow
+      caption="동시에 들어온 배정 요청의 처리 순서"
+      variant="assignment"
+      animate={animateAssignment}
+    >
+      <div className="crm-lock-axis" aria-hidden="true">
+        <span>동시 요청</span>
+        <span>시간 흐름 →</span>
+        <i className="crm-lock-signal" />
+      </div>
+      <ol className="crm-lock-lanes">
+        <li className="crm-lock-lane">
+          <strong className="crm-lane-label">요청 A</strong>
+          <span className="crm-lock-phase">잠금 획득</span>
+          <span className="crm-lock-phase">미배정 확인</span>
+          <strong className="crm-lock-phase crm-lock-saved">
+            <span>배정 저장</span>
+            <small>잠금 해제</small>
+          </strong>
+        </li>
+        <li className="crm-lock-lane">
+          <strong className="crm-lane-label">요청 B</strong>
+          <span className="crm-lock-phase crm-lock-wait">잠금 대기</span>
+          <span className="crm-lock-phase">해제 후 상태 재확인</span>
+          <strong className="crm-lock-phase crm-lock-conflict">
+            <span>409 Conflict</span>
+            <small>전체 롤백</small>
+          </strong>
+        </li>
+      </ol>
+    </Workflow>
+  );
+}
+
+const crmAuthSteps = [
+  {
+    title: "로그인 · JWT 발급",
+    detail: "로그인 성공 시 서버에서 액세스 토큰 발급",
+  },
+  {
+    title: "HttpOnly 쿠키 저장",
+    detail: "브라우저가 응답의 accessToken 쿠키 저장",
+  },
+  { title: "API 요청", detail: "브라우저가 요청에 accessToken 쿠키 포함" },
+  {
+    title: "JwtFilter 검증",
+    detail: "JWT 서명·만료와 DB의 계정 상태·역할·인증 버전 확인",
+  },
+  {
+    title: "고객 접근 권한 확인",
+    detail: "상담사 역할과 현재 담당 고객 여부 확인",
+  },
+];
+
+function animateStepFlow(timeline, select) {
+  const steps = select(".crm-auth-step");
+  const outcome = select(".crm-auth-outcome");
+  gsap.set([...steps, ...outcome], { autoAlpha: 0, y: 6 });
+
+  timeline
+    .to(steps, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.17 }, 0.15)
+    .to(outcome, { autoAlpha: 1, y: 0, duration: 0.28 }, 1.15);
+}
+
+function AccessDiagram() {
+  return (
+    <Workflow
+      caption="로그인부터 담당 고객 조회까지"
+      variant="access"
+      animate={animateStepFlow}
+    >
+      <ol className="crm-auth-flow">
+        {crmAuthSteps.map(({ title, detail }, index) => (
+          <li className="crm-auth-step" key={title}>
+            <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <strong>{title}</strong>
+            <p>{detail}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="crm-auth-outcome">
+        <span>담당자 변경 후 같은 고객 조회</span>
+        <strong>이전 상담사 A · 403</strong>
+        <strong>현재 상담사 B · 조회 허용</strong>
+      </div>
+    </Workflow>
+  );
+}
+
+function animateNotifications(timeline, select) {
+  const [first, next] = select(".crm-event-run");
+  const [count] = select(".crm-event-count");
+  const saved = () => {
+    count.textContent = "1";
+  };
+  count.textContent = "0";
+  gsap.set([first, next], { autoAlpha: 0, y: 7 });
+
+  timeline
+    .to(first, { autoAlpha: 1, y: 0, duration: 0.42 }, 0.32)
+    .call(saved, [], 0.74)
+    .fromTo(
+      count,
+      { yPercent: 15, opacity: 0.72 },
+      {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.28,
+        immediateRender: false,
+      },
+      0.74,
+    )
+    .to(next, { autoAlpha: 1, y: 0, duration: 0.42 }, 1.34);
+  return saved;
+}
+
+function NotificationDiagram() {
+  return (
+    <Workflow
+      caption="같은 이벤트 키로 두 번 실행한 결과"
+      variant="notification"
+      animate={animateNotifications}
+    >
+      <div className="crm-event-ledger">
+        <div className="crm-event-history">
+          <dl className="crm-key-breakdown">
+            {notificationKeyParts.map(([label, value]) => (
+              <div key={value}>
+                <dt>{label}</dt>
+                <dd>
+                  <code>{value}</code>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <ol className="crm-event-runs">
+            <li className="crm-event-run">
+              <span>첫 실행</span>
+              <code>{eventKey}</code>
+              <strong>저장</strong>
+            </li>
+            <li className="crm-event-run">
+              <span>다음 실행</span>
+              <code>{eventKey}</code>
+              <strong>중복 차단</strong>
+            </li>
+          </ol>
+        </div>
+        <div className="crm-event-total">
+          <span>최종 알림</span>
+          <strong aria-label="1건">
+            <b className="crm-event-count" aria-hidden="true">
+              1
+            </b>
+            <small aria-hidden="true">건</small>
+          </strong>
+        </div>
+      </div>
+    </Workflow>
+  );
+}
+
+const zipbobImplementationCases = [
+  {
+    title: "만료된 토큰을 갱신해 로그인 유지",
+    category: "로그인·세션 관리",
+    technical: "Access Token · Refresh Token · 자동 재요청",
+    description:
+      "Access Token이 만료되면 유효한 Refresh Token으로 자동 갱신합니다.",
+    steps: [
+      { title: "로그인", detail: "Access Token과 Refresh Token 발급" },
+      {
+        title: "저장된 세션 복원",
+        detail: "앱을 다시 열면 저장된 토큰으로 회원 정보 조회",
+      },
+      {
+        title: "토큰 갱신",
+        detail:
+          "Access Token 만료로 401이 오면 유효한 Refresh Token으로 두 토큰 교체",
+      },
+      {
+        title: "API 재요청",
+        detail: "새 Access Token으로 실패한 요청을 한 번 다시 시도",
+      },
+    ],
+    outcome:
+      "Refresh Token이 만료되면 재로그인이 필요합니다. 로그아웃 시 기기의 두 토큰을 삭제하고 서버에 Refresh Token 폐기를 요청합니다.",
+  },
+  {
+    title: "메뉴 이미지 교체와 파일 정리",
+    category: "관리자 이미지 업로드",
+    technical: "MultipartFile · PNG 변환 · 트랜잭션",
+    description: "이미지 파일과 DB의 메뉴 이미지 정보를 함께 관리합니다.",
+    steps: [
+      {
+        title: "이미지 접수",
+        detail: "관리자가 메뉴 등록·수정 화면에서 이미지 첨부",
+      },
+      {
+        title: "PNG 변환",
+        detail: "이미지를 검증·변환하고 새 파일명으로 저장",
+      },
+      {
+        title: "DB 반영",
+        detail: "메뉴에 새 이미지를 연결하고 교체 시 이전 이미지 정보 비활성화",
+      },
+      {
+        title: "파일 정리",
+        detail: "커밋 후 교체된 파일 정리 · 롤백 시 새 파일 삭제",
+      },
+    ],
+    outcome: "DB 롤백 시 기존 이미지 파일을 유지합니다.",
+  },
+  {
+    title: "기능 검증부터 CI까지 자동화",
+    category: "단위·통합 테스트",
+    technical: "JUnit · PostgreSQL · GitHub Actions",
+    description: "PR에서 빌드와 PostgreSQL 통합 테스트를 자동 실행합니다.",
+    steps: [
+      {
+        title: "기능 단위 테스트",
+        detail: "토큰 갱신·폐기와 즐겨찾기 로직 검증",
+      },
+      {
+        title: "DB 준비",
+        detail: "CI용 PostgreSQL 컨테이너를 띄우고 스키마 적용",
+      },
+      {
+        title: "통합 테스트",
+        detail: "동시 토큰 갱신과 메뉴 이미지 교체·롤백 검증",
+      },
+      {
+        title: "CI 결과 확인",
+        detail: "GitHub Actions에서 빌드·테스트를 실행하고 보고서 보관",
+      },
+    ],
+    outcome: "PR과 main·dev 브랜치 푸시에서 같은 검증 절차를 실행합니다.",
+  },
+];
+
+function ZipbobImplementationDiagram({ caption, steps, outcome }) {
+  return (
+    <Workflow caption={caption} variant="zipbob" animate={animateStepFlow}>
+      <ol className="crm-auth-flow zipbob-detail-flow">
+        {steps.map(({ title, detail }, index) => (
+          <li className="crm-auth-step" key={title}>
+            <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <strong>{title}</strong>
+            <p>{detail}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="crm-auth-outcome">{outcome}</div>
+    </Workflow>
+  );
+}
+
+const shortsDetailWave = Array.from({ length: 166 }, (_, index) => {
+  const envelope = 0.25 + 0.75 * Math.abs(Math.sin(index * 0.112 + 0.9));
+  const modulation = 0.19 + 0.81 * Math.abs(Math.sin(index * 2.411));
+  const height = 2 + 36 * envelope * modulation;
+  return `M${index * 5 + 2} ${22 - height / 2}v${height}`;
+}).join(" ");
+
+function ShortsDetailStill({ name }) {
+  const sky = `shorts-detail-sky-${name}`;
+  const lake = `shorts-detail-lake-${name}`;
+  const sun = `shorts-detail-sun-${name}`;
+
+  return (
+    <svg
+      className="shorts-detail-still"
+      viewBox="0 0 224 126"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={sky} x2="0" y2="1">
+          <stop stopColor="#171427" />
+          <stop offset="1" stopColor="#574367" />
+        </linearGradient>
+        <linearGradient id={lake} x2="0" y2="1">
+          <stop stopColor="#745583" />
+          <stop offset="1" stopColor="#1d182d" />
+        </linearGradient>
+        <radialGradient id={sun}>
+          <stop stopColor="#ffe1ce" />
+          <stop offset="1" stopColor="#c5a3ce" />
+        </radialGradient>
+      </defs>
+      <path fill={`url(#${sky})`} d="M0 0h224v126H0z" />
+      <circle cx="145" cy="42" r="28" fill={`url(#${sun})`} />
+      <path
+        d="M0 79 48 41 71 56 97 53 121 72 158 54 180 49 224 70v56H0Z"
+        fill="#3d3253"
+      />
+      <path
+        d="M0 84 46 63 73 74 111 80 154 63 177 70 224 56v70H0Z"
+        fill="#2b233d"
+      />
+      <path d="M0 90h224v36H0z" fill={`url(#${lake})`} />
+      <path
+        d="M105 93h81m-55 6h35m-53 4h76m-45 8h32m-53 6h38m-100-18h29m-52 16h38m117 7h23"
+        fill="none"
+        stroke="#ba9ab9"
+        strokeOpacity=".45"
+      />
+      <path d="M0 102q36 13 62 24H0zm224-5q-30 13-55 29h55z" fill="#231c34" />
+    </svg>
+  );
+}
+
+function animateShortsTracks(timeline, select) {
+  timeline.from(select(".shorts-detail-wave"), {
+    clipPath: "inset(0 100% 0 0)",
+    duration: 0.6,
+  });
+}
+
+function animateShortsCut(timeline, select) {
+  timeline.from(select(".shorts-detail-selection, .shorts-detail-chosen"), {
+    opacity: 0.28,
+    duration: 0.55,
+  });
+}
+
+function animateShortsExport(timeline, select) {
+  timeline.from(select(".shorts-detail-file, .shorts-detail-subtitle"), {
+    opacity: 0.25,
+    duration: 0.35,
+    stagger: 0.12,
+  });
+}
+
+function ShortsTracksDiagram() {
+  return (
+    <Workflow
+      caption="원본 영상, 음성, 대표 프레임을 트랙별로 표시"
+      variant="shorts-tracks"
+      animate={animateShortsTracks}
+    >
+      <div className="shorts-detail-track">
+        <div>
+          <strong>원본 영상</strong>
+          <small className="shorts-detail-mono">VIDEO</small>
+        </div>
+        <div className="shorts-detail-source">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m10 9 5 3-5 3z" />
+          </svg>
+          <code className="shorts-detail-mono">sample.mp4</code>
+          <span>예시 원본</span>
+        </div>
+        <em>메타데이터 조회</em>
+      </div>
+      <div className="shorts-detail-track">
+        <div>
+          <strong>음성</strong>
+          <small className="shorts-detail-mono">AUDIO</small>
+        </div>
+        <svg
+          className="shorts-detail-wave"
+          viewBox="0 0 830 44"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d={shortsDetailWave} />
+        </svg>
+        <em>자막 추출에 사용</em>
+      </div>
+      <div className="shorts-detail-track">
+        <div>
+          <strong>대표 프레임</strong>
+          <small className="shorts-detail-mono">FRAME</small>
+        </div>
+        <div className="shorts-detail-frame">
+          <ShortsDetailStill name="frame" />
+          <span>원본에서 한 장 캡처</span>
+        </div>
+        <em>썸네일에 사용</em>
+      </div>
+    </Workflow>
+  );
+}
+
+const shortsDetailTicks = [
+  "00:00",
+  "00:10",
+  "00:20",
+  "00:30",
+  "00:40",
+  "00:50",
+  "01:00",
+];
+
+function ShortsCutDiagram() {
+  return (
+    <Workflow
+      caption="예시 영상에서 20초부터 35초까지 연속 자막 두 구간 선택"
+      variant="shorts-cut"
+      animate={animateShortsCut}
+    >
+      <div className="shorts-detail-axis" aria-hidden="true">
+        <div className="shorts-detail-ticks shorts-detail-mono">
+          {shortsDetailTicks.map((time, index) => (
+            <span key={time} style={{ "--tick": `${(index * 100) / 6}%` }}>
+              {time}
+            </span>
+          ))}
+        </div>
+        <div className="shorts-detail-selection">
+          <span className="shorts-detail-mono">00:20–00:35</span>
+        </div>
+        <div className="shorts-detail-cues">
+          {Array.from({ length: 8 }, (_, index) => (
+            <span
+              key={index}
+              className={
+                index === 3 || index === 4 ? "shorts-detail-chosen" : undefined
+              }
+            >
+              자막 0{index + 1}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="shorts-detail-time-meta">
+        <span>예시 원본 1분 · 자막 04–05 선택</span>
+        <strong>선택 구간 15초</strong>
+      </div>
+    </Workflow>
+  );
+}
+
+function ShortsExportDiagram() {
+  return (
+    <Workflow
+      caption="MP4 영상과 JPG 썸네일 출력 및 결과 화면 예시"
+      variant="shorts-export"
+      animate={animateShortsExport}
+    >
+      <div className="shorts-detail-exports">
+        <div className="shorts-detail-files">
+          <span>다운로드 파일</span>
+          <dl>
+            <div className="shorts-detail-file">
+              <dt className="shorts-detail-mono">MP4</dt>
+              <dd>자막을 입힌 쇼츠 영상</dd>
+            </div>
+            <div className="shorts-detail-file">
+              <dt className="shorts-detail-mono">JPG</dt>
+              <dd>문구를 넣은 썸네일</dd>
+            </div>
+          </dl>
+        </div>
+        <div>
+          <div className="shorts-detail-screen">
+            <ShortsDetailStill name="export" />
+            <span className="shorts-detail-subtitle">
+              오늘의 마지막 장면을 담았습니다.
+            </span>
+          </div>
+          <div className="shorts-detail-preview-meta">
+            <span>결과 화면 예시</span>
+            <span className="shorts-detail-mono">00:03 / 00:15</span>
+          </div>
+        </div>
+      </div>
+    </Workflow>
+  );
+}
+
+const shortsflowImplementationCases = [
+  {
+    category: "영상 전처리",
+    title: "원본에서 음성과 프레임을 꺼냅니다.",
+    technical: "FastAPI · FFprobe · FFmpeg",
+    description:
+      "업로드한 영상의 정보를 읽고 음성과 썸네일용 프레임을 추출합니다.",
+    diagram: ShortsTracksDiagram,
+  },
+  {
+    category: "자막 분석 · 구간 선택",
+    title: "자막 타임코드로 컷을 정합니다.",
+    technical: "Whisper · Mock / GPT",
+    description: "타임스탬프가 붙은 자막에서 연속된 구간 하나를 고릅니다.",
+    diagram: ShortsCutDiagram,
+  },
+  {
+    category: "영상 렌더링",
+    title: "선택한 구간을 쇼츠로 내보냅니다.",
+    technical: "FFmpeg · MP4 · JPG",
+    description: "원본 음성을 살리고, 자른 영상 기준으로 자막 시간을 맞춥니다.",
+    diagram: ShortsExportDiagram,
+  },
+];
+
+function ProjectImplementation({ projectId, cases }) {
+  return (
+    <div className="crm-detail-section" id={`${projectId}-implementation`}>
+      <h5>
+        <small>02</small>구현 상세
+      </h5>
+      <ol className="crm-detail-list">
+        {cases.map(
+          (
+            {
+              title,
+              category,
+              technical,
+              description,
+              diagram: Diagram,
+              steps,
+              outcome,
+            },
+            index,
+          ) => (
+            <li className="crm-detail-case" key={category}>
+              <div className="crm-detail-copy">
+                <div className="crm-detail-title">
+                  <span>
+                    <b aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </b>
+                    {category}
+                  </span>
+                  <h6>{title}</h6>
+                </div>
+                <div className="crm-heading-note">
+                  <span>{technical}</span>
+                  <p className="crm-detail-summary">{description}</p>
+                </div>
+              </div>
+              {Diagram ? (
+                <Diagram />
+              ) : (
+                <ZipbobImplementationDiagram
+                  caption={title}
+                  steps={steps}
+                  outcome={outcome}
+                />
+              )}
+            </li>
+          ),
+        )}
+      </ol>
+    </div>
+  );
+}
+
 const projects = [
   {
     id: "crm",
@@ -21,20 +1004,6 @@ const projects = [
     role: "관리자 기능 · 인증·권한 · 운영 자동화 · 조회 개선 · CI",
     repo: "https://github.com/WONDongin/project-crm",
     liveUrl: "https://dihs-crm.vercel.app/",
-    technical: [
-      [
-        "고객 일괄 배정의 동시성·데이터 정합성",
-        "PESSIMISTIC_WRITE로 사용자→고객 순서 및 ID 오름차순으로 잠금을 획득해 교착 가능성을 줄입니다. 미배정 상태를 재검증하고 충돌 시 409 Conflict 및 전체 롤백으로 부분 배정을 방지합니다. 접수 기록을 IN 조건으로 일괄 조회하고, 고객 변경·기록 연결·알림 생성을 하나의 트랜잭션으로 처리합니다.",
-      ],
-      [
-        "역할과 담당 고객을 함께 검증",
-        "JWT를 HttpOnly 쿠키로 전달하고 서버에서 관리자·상담사 권한을 구분했습니다. 상담사는 현재 담당 고객에게만 접근하고, 상담 기록 수정 시에는 작성자도 확인합니다.",
-      ],
-      [
-        "자동 알림과 중복 처리 방지",
-        "@Scheduled로 10분마다 미배정·미상담 고객을 탐지합니다. 조건에 맞는 고객 ID를 먼저 조회하고, 이벤트 키와 DB UNIQUE 제약으로 반복 실행 시 같은 알림이 생성되지 않도록 구현했습니다.",
-      ],
-    ],
   },
   {
     id: "zipbob",
@@ -49,20 +1018,6 @@ const projects = [
     videoUrl: "", // 유튜브 시연 영상 URL을 입력하세요.
     liveUrl: "https://zipbob-web.vercel.app",
     flow: ["조건 선택", "메뉴 추천", "레시피 확인", "즐겨찾기"],
-    technical: [
-      [
-        "인증부터 회원 데이터까지",
-        "JWT 로그인과 Refresh Token 갱신·폐기, 목적별 이메일 인증을 구현했습니다. 즐겨찾기와 최근 본 레시피는 로그인한 회원을 기준으로 조회·관리합니다.",
-      ],
-      [
-        "메뉴 운영을 위한 관리자 기능",
-        "메뉴 등록·수정과 이미지 업로드·교체, 공통코드 관리 및 통계 대시보드를 구현했습니다. Flutter 주요 화면을 API와 연결하고 회원 데이터 갱신을 처리했습니다.",
-      ],
-      [
-        "앱 연동과 테스트로 예외 상황까지 확인",
-        "동시 요청 시 토큰 재발급 중복을 방지하고, 주요 기능의 단위·통합 테스트를 작성했습니다. GitHub Actions로 빌드와 PostgreSQL 통합 테스트를 자동화했습니다.",
-      ],
-    ],
     proof: "회원 인증부터 개인 기록과 메뉴 운영까지 이어지는 서비스.",
     images: [],
   },
@@ -1171,24 +2126,41 @@ function ProjectCards({ project: p }) {
           ))}
         </div>
       </div>
-      <div className="airy-row">
-        <h5>
-          <small>02</small>구현 상세
-        </h5>
-        <div className="airy-implementation">
-          {p.technical.map(([title, body], i) => (
-            <div
-              className="airy-item"
-              key={title}
-              style={{ "--delay": i * 80 + "ms" }}
-            >
-              <span className="airy-index">0{i + 1} —</span>
-              <h6>{title}</h6>
-              <p>{body}</p>
-            </div>
-          ))}
+      {p.id === "shortsflow" ? (
+        <ProjectImplementation
+          projectId={p.id}
+          cases={shortsflowImplementationCases}
+        />
+      ) : p.id === "crm" ? (
+        <ProjectImplementation
+          projectId={p.id}
+          cases={crmImplementationCases}
+        />
+      ) : p.id === "zipbob" ? (
+        <ProjectImplementation
+          projectId={p.id}
+          cases={zipbobImplementationCases}
+        />
+      ) : (
+        <div className="airy-row">
+          <h5>
+            <small>02</small>구현 상세
+          </h5>
+          <div className="airy-implementation">
+            {p.technical.map(([title, body], i) => (
+              <div
+                className="airy-item"
+                key={title}
+                style={{ "--delay": i * 80 + "ms" }}
+              >
+                <span className="airy-index">0{i + 1} —</span>
+                <h6>{title}</h6>
+                <p>{body}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
       <div className="airy-destination airy-item">
         <h5>
           <small>03</small>프로젝트 바로가기
@@ -1375,6 +2347,7 @@ function App() {
   }, []);
   return (
     <div ref={app}>
+      <style>{crmImplementationStyles}</style>
       <SignatureIntro />
       <SoftCursor />
       <a className="skip" href="#work">
