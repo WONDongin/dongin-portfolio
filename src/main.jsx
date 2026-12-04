@@ -8,7 +8,9 @@ import ParticleCore from "./ParticleCore";
 import CareerTimeline from "./CareerTimeline";
 import { SignatureIntro, SkillDeck, ProjectStory } from "./ScrollStories";
 
+// GSAP 스크롤 플러그인 등록
 gsap.registerPlugin(ScrollTrigger);
+// 프로젝트 구현 상세와 다이어그램 스타일
 const crmImplementationStyles = `
 .crm-detail-section {
   margin-bottom: clamp(66px, 9vw, 130px);
@@ -338,6 +340,7 @@ const crmImplementationStyles = `
 }
 `;
 
+// 미상담 알림 이벤트 키 구성 예시
 const notificationKeyParts = [
   ["미상담 알림", "overdue"],
   ["배정 알림 ID", "42"],
@@ -345,6 +348,7 @@ const notificationKeyParts = [
 ];
 const eventKey = notificationKeyParts.map(([, value]) => value).join(":");
 
+// CRM 구현 상세 3개와 표시할 다이어그램
 const crmImplementationCases = [
   {
     title: "같은 고객, 한 번만 배정.",
@@ -369,6 +373,7 @@ const crmImplementationCases = [
   },
 ];
 
+// 화면에 절반 이상 보이면 다이어그램 애니메이션 1회 재생
 function Workflow({ caption, variant, animate, children }) {
   const figure = useRef(null);
 
@@ -435,6 +440,7 @@ function animateAssignment(timeline, select) {
     .to(conflict, { autoAlpha: 1, y: 0, duration: 0.32 }, 1.72);
 }
 
+// 두 배정 요청의 잠금 대기와 409 충돌 처리 예시
 function AssignmentDiagram() {
   return (
     <Workflow
@@ -471,6 +477,7 @@ function AssignmentDiagram() {
   );
 }
 
+// JWT 발급부터 담당 고객 검증까지의 단계
 const crmAuthSteps = [
   {
     title: "로그인 · JWT 발급",
@@ -501,6 +508,7 @@ function animateStepFlow(timeline, select) {
     .to(outcome, { autoAlpha: 1, y: 0, duration: 0.28 }, 1.15);
 }
 
+// 담당자 변경 전후 고객 조회 권한 비교
 function AccessDiagram() {
   return (
     <Workflow
@@ -553,6 +561,7 @@ function animateNotifications(timeline, select) {
   return saved;
 }
 
+// 이벤트 키 재사용 시 알림 1건만 저장되는 예시
 function NotificationDiagram() {
   return (
     <Workflow
@@ -599,6 +608,7 @@ function NotificationDiagram() {
   );
 }
 
+// 집밥PICK 인증·이미지 업로드·CI 구현 상세
 const zipbobImplementationCases = [
   {
     title: "만료된 토큰을 갱신해 로그인 유지",
@@ -677,6 +687,7 @@ const zipbobImplementationCases = [
   },
 ];
 
+// 집밥PICK 기능별 처리 단계와 결과 표시
 function ZipbobImplementationDiagram({ caption, steps, outcome }) {
   return (
     <Workflow caption={caption} variant="zipbob" animate={animateStepFlow}>
@@ -770,6 +781,7 @@ function animateShortsExport(timeline, select) {
   });
 }
 
+// 원본 영상·추출 음성·대표 프레임 표시
 function ShortsTracksDiagram() {
   return (
     <Workflow
@@ -837,6 +849,7 @@ const shortsDetailTicks = [
   "01:00",
 ];
 
+// 자막 타임코드 기반 쇼츠 구간 선택 예시
 function ShortsCutDiagram() {
   return (
     <Workflow
@@ -876,6 +889,7 @@ function ShortsCutDiagram() {
   );
 }
 
+// MP4 영상과 JPG 썸네일 출력 예시
 function ShortsExportDiagram() {
   return (
     <Workflow
@@ -914,6 +928,7 @@ function ShortsExportDiagram() {
   );
 }
 
+// ShortsFlow AI 전처리·구간 선택·렌더링 구현 상세
 const shortsflowImplementationCases = [
   {
     category: "영상 전처리",
@@ -939,6 +954,7 @@ const shortsflowImplementationCases = [
   },
 ];
 
+// 프로젝트별 구현 상세 문구와 다이어그램 렌더링
 function ProjectImplementation({ projectId, cases }) {
   return (
     <div className="crm-detail-section" id={`${projectId}-implementation`}>
@@ -992,6 +1008,7 @@ function ProjectImplementation({ projectId, cases }) {
   );
 }
 
+// 프로젝트 소개·기술 스택·외부 링크 데이터
 const projects = [
   {
     id: "crm",
@@ -1052,6 +1069,7 @@ function ExternalLink({ href, children, ...props }) {
     </a>
   );
 }
+// 이미지 확대 모달과 배경 스크롤 제어
 function ImageViewer({ image, onClose }) {
   const dialog = useRef(null);
   useEffect(() => {
@@ -1082,6 +1100,7 @@ function ImageViewer({ image, onClose }) {
     </dialog>
   );
 }
+// 프로젝트별 담당 역할 문구
 const roleItems = {
   shortsflow: [
     ["데이터 설계", "PostgreSQL 테이블 설계 · 영상 UUID 기반 작업·결과 조회"],
@@ -1124,6 +1143,7 @@ function RoleIcon({ index }) {
     </svg>
   );
 }
+// ShortsFlow AI 시연 문구와 단계 순서
 const shortsFlowScenes = [
   {
     title: "영상 업로드",
@@ -1148,6 +1168,7 @@ const shortsFlowScenes = [
   },
 ];
 
+// 시연 화면 공통 프레임과 ShortsFlow AI 스타일
 const shortsFlowPreviewStyles = `
   .story-shortsflow { background: #131025; }
   .feature-preview-frame {
@@ -1307,6 +1328,7 @@ const shortsFlowPreviewStyles = `
   }
 `;
 
+// 업로드·분석·다운로드 단계별 샘플 화면 데이터
 const shortsFlowPreviewSteps = [
   [
     "MP4 파일 선택",
@@ -1328,6 +1350,7 @@ const shortsFlowPreviewSteps = [
   ],
 ];
 
+// 현재 단계의 영상 편집 화면 예시
 function ShortsFlowPreview({ step }) {
   const [file, action, lookup, result] = shortsFlowPreviewSteps[step];
 
@@ -1380,6 +1403,7 @@ function ShortsFlowPreview({ step }) {
   );
 }
 
+// 상담 신청 → 담당자 배정 → 상담 기록 순서
 const crmScenes = [
   {
     title: "상담 신청",
@@ -1403,6 +1427,7 @@ const crmScenes = [
   },
 ];
 
+// CRM 시연 화면과 작은 화면 대응 스타일
 const crmPreviewStyles = `
   .crm-preview {
     container-type: inline-size;
@@ -1647,6 +1672,7 @@ function CrmFilter({ label, value, select = false }) {
   );
 }
 
+// CRM 세 장면에서 이어지는 샘플 고객 정보
 const crmSampleCustomers = [
   ["원동인", "010-***-1234", "백엔드"],
   ["이준호", "010-***-5678", "프론트엔드"],
@@ -1658,6 +1684,7 @@ const [crmApplicant, crmApplicantContact, crmApplicantCourse] =
   crmSampleCustomers[0];
 const crmAssignedConsultant = "김상담";
 
+// 고객의 기본 정보와 관심 과정 입력 예시
 function CrmApplicationPreview() {
   return (
     <div className="crm-preview" aria-label="DIHS CRM 상담 신청 화면 예시">
@@ -1691,6 +1718,7 @@ function CrmApplicationPreview() {
   );
 }
 
+// 상담사의 고객 이력 조회와 새 상담 기록 예시
 function CrmRecordPreview() {
   return (
     <div
@@ -1745,6 +1773,7 @@ function CrmRecordPreview() {
   );
 }
 
+// CRM 단계별 화면 선택과 관리자 일괄 배정 화면
 function CrmPreview({ step }) {
   if (step === 0) return <CrmApplicationPreview />;
   if (step === 2) return <CrmRecordPreview />;
@@ -1840,6 +1869,7 @@ function CrmPreview({ step }) {
   );
 }
 
+// CRM·ShortsFlow AI 시연 화면과 단계 선택 공통 처리
 function FeatureStory({ crm = false }) {
   const scenes = crm ? crmScenes : shortsFlowScenes;
   const story = useRef(null);
@@ -1848,6 +1878,7 @@ function FeatureStory({ crm = false }) {
   const scene = scenes[step];
   const [firstLine, secondLine] = scene.heading.split("\n");
 
+  // 스크롤 진행률을 시연 단계로 변환
   useEffect(() => {
     const section = story.current;
     const panel = sticky.current;
@@ -1883,6 +1914,7 @@ function FeatureStory({ crm = false }) {
     };
   }, [scenes]);
 
+  // 탭 클릭 시 선택 단계와 해당 스크롤 위치 동기화
   function selectStep(index) {
     setStep(index);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1974,8 +2006,10 @@ function FeatureStory({ crm = false }) {
   );
 }
 
+// 담당 역할·구현 상세·서비스 링크 구성
 function ProjectCards({ project: p }) {
   const ref = useRef(null);
+  // 역할 카드가 화면에 들어오면 등장 효과 적용
   useEffect(() => {
     const items = ref.current.querySelectorAll(".airy-item");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2098,6 +2132,7 @@ function ProjectCards({ project: p }) {
     </section>
   );
 }
+// 마우스 사용 환경에서만 커스텀 커서 표시
 function SoftCursor() {
   const ref = useRef(null);
   useEffect(() => {
@@ -2129,10 +2164,12 @@ function SoftCursor() {
     </div>
   );
 }
+// 포트폴리오 전체 레이아웃과 공통 상태 관리
 function App() {
   const app = useRef(null),
     [image, setImage] = useState(null),
     [menu, setMenu] = useState(false);
+  // 메인 화면과 스크롤 애니메이션 초기화
   useEffect(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -2253,6 +2290,7 @@ function App() {
       <a className="skip" href="#work">
         프로젝트로 건너뛰기
       </a>
+      {/* 상단 내비게이션과 모바일 메뉴 */}
       <header className="site-header frame">
         <a href="#top" className="brand" aria-label="원동인 홈">
           Dongin<span className="brand-period">.</span>
@@ -2285,6 +2323,7 @@ function App() {
         </nav>
       </header>
       <main>
+        {/* 메인 소개와 파티클 배경 */}
         <section id="top" className="hero frame" aria-labelledby="hero-title">
           <div className="hero-core">
             <ParticleCore />
@@ -2323,6 +2362,7 @@ function App() {
           </div>
         </section>
         <SkillDeck />
+        {/* 프로젝트 목록과 시연 섹션 */}
         <section id="work" className="work" aria-labelledby="work-title">
           <div className="work-heading frame">
             <div className="code-art" aria-hidden="true">
@@ -2397,6 +2437,7 @@ function App() {
             );
           })}
         </section>
+        {/* 경력·프로젝트·교육 타임라인 */}
         <CareerTimeline />
         <section
           id="contact"
@@ -2484,4 +2525,5 @@ function App() {
     </div>
   );
 }
+// React 앱을 루트 요소에 렌더링
 createRoot(document.getElementById("root")).render(<App />);

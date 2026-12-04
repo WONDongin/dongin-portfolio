@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+// 세션당 한 번 표시하는 서명 인트로
 export function SignatureIntro() {
   const [visible, setVisible] = useState(() => {
     try {
@@ -18,6 +19,7 @@ export function SignatureIntro() {
         sessionStorage.setItem("dongin-intro", "1");
       } catch {}
     };
+    // 모션 감소 설정이면 인트로 즉시 닫기
     const timer = setTimeout(
       finish,
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 2400,
@@ -60,6 +62,7 @@ export function SignatureIntro() {
     </div>
   ) : null;
 }
+// 분야별 기술 카드 문구와 표시 기호
 const skills = [
   [
     "01",
@@ -94,6 +97,7 @@ const skills = [
     "↗",
   ],
 ]; // taste-skill-ignore: reference-directed numbered tickets and functional sample interface indicators.
+// 스크롤에 맞춰 기술 카드 펼치기
 export function SkillDeck() {
   const ref = useRef(null);
   useEffect(() => {
@@ -164,6 +168,7 @@ export function SkillDeck() {
     </section>
   );
 }
+// 프로젝트별 3단계 시연 문구와 탭 이름
 const scenes = {
   crm: [
     [
@@ -235,6 +240,7 @@ const scenes = {
     ],
   ],
 };
+// 집밥PICK 예시 메뉴 SVG
 function Dish() {
   return (
     <svg
@@ -271,6 +277,7 @@ function Dish() {
     </svg>
   );
 }
+// 집밥PICK 단계별 모바일 화면 예시
 function Phone({ step }) {
   return (
     <div className="phone-shell">
@@ -349,6 +356,7 @@ function Phone({ step }) {
     </div>
   );
 } // taste-skill-ignore: reference-directed numbered tickets and functional sample interface indicators.
+// CRM·지방청년 단계별 웹 화면 예시
 function BrowserDemo({ id, step }) {
   const crm = id === "crm";
   return (
@@ -452,6 +460,7 @@ function BrowserDemo({ id, step }) {
     </div>
   );
 } // taste-skill-ignore: reference-directed numbered tickets and functional sample interface indicators.
+// 프로젝트 소개 문구와 시연 화면을 단계별로 표시
 export function ProjectStory({ project }) {
   const ref = useRef(null),
     [step, setStep] = useState(0);
@@ -460,6 +469,7 @@ export function ProjectStory({ project }) {
     const el = ref.current,
       media = matchMedia("(prefers-reduced-motion: reduce)");
     let frame;
+    // 고정 구간의 스크롤 진행률을 시연 단계로 변환
     const update = () => {
       frame = null;
       if (media.matches) return;
@@ -492,6 +502,7 @@ export function ProjectStory({ project }) {
       media.removeEventListener("change", queue);
     };
   }, []);
+  // 탭 클릭 시 해당 단계의 스크롤 위치로 이동
   function choose(i) {
     setStep(i);
     const el = ref.current,
@@ -565,5 +576,5 @@ export function ProjectStory({ project }) {
         </div>
       </div>
     </section>
-  ); // taste-skill-ignore: reference-directed numbered tickets and functional sample interface indicators.
+  );
 }
