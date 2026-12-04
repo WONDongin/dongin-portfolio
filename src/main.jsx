@@ -1382,25 +1382,24 @@ function ShortsFlowPreview({ step }) {
 
 const crmScenes = [
   {
-    title: "고객 일괄 배정",
-    heading: "여러 고객을 선택해\n한 상담사에게 배정합니다.",
-    description:
-      "미배정 고객을 최대 100명까지 한 번에 배정합니다.\n비관적 락으로 동시 요청을 제어하고, 충돌 시 전체 배정을 취소합니다.",
-    stack: "JPA PESSIMISTIC_WRITE · @Transactional · PostgreSQL",
+    title: "상담 신청",
+    heading: "고객이 관심 과정을 선택해\n상담을 신청합니다.",
+    description: "이름과 연락처, 관심 과정을 입력하면\n상담 신청이 접수됩니다.",
+    stack: "고객 · 기본 정보 입력 · 관심 과정 선택",
   },
   {
-    title: "담당 고객 접근 제어",
-    heading: "로그인한 상담사는\n자신의 담당 고객만 봅니다.",
+    title: "담당자 배정",
+    heading: "관리자가 미배정 고객을\n담당 상담사에게 배정합니다.",
     description:
-      "로그인 후 서버가 역할과 현재 담당자를 확인합니다.\n담당자가 바뀌면 이전 상담사의 고객 접근도 제한됩니다.",
-    stack: "Spring Security · JWT · HttpOnly Cookie",
+      "고객 목록에서 미배정 고객을 확인하고,\n여러 고객을 한 상담사에게 일괄 배정할 수 있습니다.",
+    stack: "관리자 · 고객 목록 · 일괄 배정",
   },
   {
-    title: "미상담 고객 자동 알림",
-    heading: "놓치기 쉬운 상담 업무를\n자동으로 확인합니다.",
+    title: "상담 기록",
+    heading: "상담사가 담당 고객의\n상담 결과를 기록합니다.",
     description:
-      "24시간 이상 미배정 고객과 3일 이상 미상담 고객을 탐지합니다.\n스케줄러의 반복 실행에도 이벤트 키로 중복 알림을 방지합니다.",
-    stack: "Spring Scheduler · Spring Data JPA · PostgreSQL",
+      "담당 고객의 이전 상담 이력을 확인하고,\n상담 결과와 다음에 안내할 내용을 남깁니다.",
+    stack: "상담사 · 담당 고객 조회 · 상담 이력 관리",
   },
 ];
 
@@ -1561,138 +1560,67 @@ const crmPreviewStyles = `
   .crm-preview__pager { display: flex; justify-content: center; gap: .65em; margin-top: .65em; }
   .crm-preview__pager span { display: grid; place-items: center; min-width: 2em; padding: .4em; color: #526175; }
   .crm-preview__pager .current { background: #e9f1ff; color: #1962d3; border-radius: .4em; font-weight: 700; }
-  .crm-preview__login {
+  .crm-preview__application {
     display: grid;
-    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
     min-height: 100%;
-    font-size: clamp(8px, 1.8cqw, 13px);
+    font-size: clamp(7px, 1.6cqw, 12px);
     background: #fff;
   }
-  .crm-preview__login-brand {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+  .crm-preview__application-intro {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 1em;
-    padding: 9% 8%;
+    padding: 1.5em 1.25em;
     color: #fff;
-    background: linear-gradient(145deg, #0863fa, #1230b0);
+    background:
+      radial-gradient(circle at 108% 88%, #ffffff22 0 31%, transparent 32%),
+      linear-gradient(145deg, #0863fa, #1230b0);
   }
-  .crm-preview__login-brand::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    width: 180%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #ffffff0c;
-    top: 13%;
-    left: 45%;
-  }
-  .crm-preview__login-brand .crm-preview__brand em { color: inherit; }
-  .crm-preview__login-brand .crm-preview__brand b { background: #ffffff24; }
-  .crm-preview__login-brand strong {
+  .crm-preview__application-intro .crm-preview__brand em { color: inherit; }
+  .crm-preview__application-intro .crm-preview__brand b { background: #ffffff24; }
+  .crm-preview__application-intro > div > strong {
     display: block;
-    font-weight: 800;
     font-size: 1.85em;
-    letter-spacing: -.045em;
-    line-height: 1.45;
+    line-height: 1.3;
+    letter-spacing: -.04em;
   }
-  .crm-preview__login-brand p { margin: .9em 0 0; color: #e2eeff; font-size: .95em; }
-  .crm-preview__login-brand small { color: #e2eeff; font-size: .8em; }
-  .crm-preview__login-form {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: .7em;
-    padding: 7% 12%;
+  .crm-preview__application-intro p { margin: .75em 0 0; color: #e2eeff; }
+  .crm-preview__application-form {
+    display: grid;
+    align-content: center;
+    gap: 1em;
+    padding: 1.3em;
   }
-  .crm-preview__login-form .crm-preview__title { font-size: 2em; }
-  .crm-preview__login-form .crm-preview__description { margin: -.7em 0 .6em; }
-  .crm-preview__login-form .crm-preview__field { padding: .65em .6em; }
-  .crm-preview__login-form .crm-preview__action { margin-top: .35em; }
-  .crm-preview__login-form small { color: #66768b; }
-  .crm-preview__login-form .crm-preview__link { color: #1962d3; font-size: .9em; }
-  .crm-preview__notifications {
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
-    background: #f1f2f4;
+  .crm-preview__application-form .crm-preview__description { margin-bottom: 0; }
+  .crm-preview__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55em;
   }
-  .crm-preview__notifications .crm-preview__body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .crm-preview__bell {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    color: #43536a;
-    margin-left: .3em;
-  }
-  .crm-preview__bell svg { width: 1.65em; height: 1.65em; }
-  .crm-preview__bell i {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: .55em;
-    height: .55em;
-    border-radius: 50%;
-    background: #1962d3;
-    border: 1px solid white;
-  }
-  .crm-preview__notification-panel {
-    align-self: flex-end;
-    width: min(100%, 440px);
-    border: 1px solid #e1e6ef;
-    border-radius: .8em;
-    background: #fff;
-    box-shadow: 0 8px 24px #152e491a;
-    padding: 1em;
-  }
-  .crm-preview__notification-heading,
-  .crm-preview__notification-footer {
+  .crm-preview__fields [data-wide] { grid-column: 1 / -1; }
+  .crm-preview__application-form > .crm-preview__action,
+  .crm-preview__record-panel > .crm-preview__action { justify-self: end; }
+  .crm-preview__record-summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: .5em;
+    gap: .6em;
+    margin-bottom: .7em;
   }
-  .crm-preview__notification-heading {
-    padding: .2em .2em .7em;
-    border-bottom: 1px solid #e8ecf1;
-  }
-  .crm-preview__notification-heading strong { font-size: 1.35em; }
-  .crm-preview__notification-heading span,
-  .crm-preview__notification-date { color: #758296; font-size: .9em; }
-  .crm-preview__notification-item {
-    position: relative;
-    padding: .8em 1.8em .8em .4em;
-    border-bottom: 1px solid #e8ecf1;
-  }
-  .crm-preview__notification-type {
-    color: #1962d3;
-    font-weight: 700;
+  .crm-preview__record-summary span { color: #536176; }
+  .crm-preview__record-panel { display: grid; gap: .55em; }
+  .crm-preview__record-note {
     display: block;
-    font-size: .95em;
+    white-space: normal;
+    min-height: 2.8em;
   }
-  .crm-preview__notification-message { display: block; margin: .35em 0; }
-  .crm-preview__notification-remove {
-    position: absolute;
-    top: .8em;
-    right: .25em;
-    color: #758296;
-  }
-  .crm-preview__notification-footer { padding: .7em .2em .1em; color: #536176; }
   @container (max-width: 440px) {
     .crm-preview__top nav span:not(.current) { display: none; }
     .crm-preview__contact { display: none; }
     .crm-preview__filters { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) auto; }
     .crm-preview__filters .crm-preview__field { overflow: hidden; }
-    .crm-preview__login-form { padding: 10% 11%; }
-    .crm-preview__login-brand { gap: 1.5em; }
   }
 `;
 
@@ -1720,87 +1648,97 @@ function CrmFilter({ label, value, select = false }) {
 }
 
 const crmSampleCustomers = [
-  ["김서연", "010-***-1234", "백엔드"],
+  ["원동인", "010-***-1234", "백엔드"],
   ["이준호", "010-***-5678", "프론트엔드"],
   ["박지민", "010-***-9012", "백엔드"],
   ["최유나", "010-***-3456", "백엔드"],
 ];
 
-function CrmNotificationPreview() {
-  const alerts = [
-    [
-      "미상담 고객",
-      "김서연 고객의 상담 기록이 3일 이상 없습니다.",
-      "2026-12-01 10:00",
-    ],
-    [
-      "미배정 고객",
-      "이준호 고객이 24시간 이상 미배정 상태입니다.",
-      "2026-12-01 10:00",
-    ],
-    [
-      "신규 상담 신청",
-      "박지민 고객이 상담을 신청했습니다.",
-      "2026-12-01 09:40",
-    ],
-  ];
+const [crmApplicant, crmApplicantContact, crmApplicantCourse] =
+  crmSampleCustomers[0];
+const crmAssignedConsultant = "김상담";
 
+function CrmApplicationPreview() {
   return (
-    <div className="crm-preview" aria-label="DIHS CRM 관리자 알림 목록 예시">
-      <div className="crm-preview__notifications">
-        <div className="crm-preview__top">
+    <div className="crm-preview" aria-label="DIHS CRM 상담 신청 화면 예시">
+      <div className="crm-preview__application">
+        <div className="crm-preview__application-intro">
           <CrmBrand />
-          <nav aria-label="CRM 메뉴 예시">
-            <span className="current">대시보드</span>
-            <span>사용자 관리</span>
-            <span>고객 관리</span>
-          </nav>
-          <span className="crm-preview__identity">관리자 · 로그아웃</span>
-          <span className="crm-preview__bell" aria-label="읽지 않은 알림 있음">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-            </svg>
-            <i aria-hidden="true" />
-          </span>
-        </div>
-        <div className="crm-preview__body">
-          <strong className="crm-preview__title">대시보드</strong>
-          <p className="crm-preview__description">
-            고객 상담 현황을 확인합니다.
-          </p>
-          <div className="crm-preview__notification-panel">
-            <div className="crm-preview__notification-heading">
-              <strong>알림</strong>
-              <span>전체 {alerts.length}건</span>
-            </div>
-            {alerts.map(([type, message, date]) => (
-              <div className="crm-preview__notification-item" key={message}>
-                <span className="crm-preview__notification-type">{type}</span>
-                <span className="crm-preview__notification-message">
-                  {message}
-                </span>
-                <span className="crm-preview__notification-date">{date}</span>
-                <span
-                  className="crm-preview__notification-remove"
-                  aria-hidden="true"
-                >
-                  ×
-                </span>
-              </div>
-            ))}
-            <div className="crm-preview__notification-footer">
-              <span>이전　1 / 1　다음</span>
-              <span>알림 전체 삭제</span>
-            </div>
+          <div>
+            <strong>교육 상담 신청</strong>
+            <p>궁금한 과정에 대해 상담을 신청해 보세요.</p>
           </div>
+        </div>
+        <div className="crm-preview__application-form">
+          <div>
+            <strong className="crm-preview__title">상담 신청</strong>
+            <p className="crm-preview__description">
+              기본 정보와 관심 과정을 입력해 주세요.
+            </p>
+          </div>
+          <div className="crm-preview__fields">
+            <strong data-wide>기본 정보</strong>
+            <CrmFilter label="이름" value={crmApplicant} />
+            <CrmFilter label="연락처" value={crmApplicantContact} />
+            <CrmFilter label="생년월일" value="2000-05-12" />
+            <strong data-wide>상담 정보</strong>
+            <CrmFilter label="관심 과정" value={crmApplicantCourse} select />
+          </div>
+          <span className="crm-preview__action">상담 신청하기</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CrmRecordPreview() {
+  return (
+    <div
+      className="crm-preview"
+      aria-label="DIHS CRM 상담사 상담 기록 화면 예시"
+    >
+      <div className="crm-preview__top">
+        <CrmBrand />
+        <nav aria-label="CRM 메뉴 예시">
+          <span>대시보드</span>
+          <span className="current">고객 관리</span>
+        </nav>
+        <span className="crm-preview__identity">
+          상담사 {crmAssignedConsultant} · 로그아웃
+        </span>
+      </div>
+      <div className="crm-preview__body">
+        <strong className="crm-preview__title">고객 상세</strong>
+        <p className="crm-preview__description">
+          담당 고객의 상담 이력을 확인하고 새 상담을 기록합니다.
+        </p>
+        <div className="crm-preview__panel crm-preview__record-summary">
+          <strong>{crmApplicant} 고객</strong>
+          <span>관심 과정 · {crmApplicantCourse}</span>
+        </div>
+        <div className="crm-preview__panel crm-preview__record-panel">
+          <strong>최근 상담 이력</strong>
+          <table className="crm-preview__table">
+            <thead>
+              <tr>
+                <th>상담일</th>
+                <th>유형</th>
+                <th>결과</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2026-12-02</td>
+                <td>전화</td>
+                <td>백엔드 과정 안내</td>
+              </tr>
+            </tbody>
+          </table>
+          <strong>새 상담 기록</strong>
+          <span className="crm-preview__field crm-preview__record-note">
+            개강 일정과 수강 신청 방법을 안내함.
+          </span>
+          <span className="crm-preview__action">상담 기록 저장</span>
         </div>
       </div>
     </div>
@@ -1808,46 +1746,8 @@ function CrmNotificationPreview() {
 }
 
 function CrmPreview({ step }) {
-  if (step === 2) return <CrmNotificationPreview />;
-  if (step === 1) {
-    return (
-      <div className="crm-preview" aria-label="DIHS CRM 로그인 화면 예시">
-        <div className="crm-preview__login">
-          <div className="crm-preview__login-brand">
-            <CrmBrand />
-            <div>
-              <strong>
-                상담의 시작부터,
-                <br />
-                다음 단계까지.
-              </strong>
-              <p>
-                고객과의 대화에 집중하세요.
-                <br />
-                상담 관리는 DIHS CRM이 함께합니다.
-              </p>
-            </div>
-            <small>교육 상담 고객 관리 시스템</small>
-          </div>
-          <div className="crm-preview__login-form">
-            <strong className="crm-preview__title">로그인</strong>
-            <p className="crm-preview__description">
-              관리자·상담사 계정으로 시작하세요.
-            </p>
-            <CrmFilter label="이메일" value="consultant@example.com" />
-            <CrmFilter label="비밀번호" value="••••••••" />
-            <span className="crm-preview__action">로그인</span>
-            <small>
-              계정이 필요하거나 로그인이 어려우신가요?
-              <br />
-              시스템 관리자에게 문의해 주세요.
-            </small>
-            <span className="crm-preview__link">상담 신청하기 →</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (step === 0) return <CrmApplicationPreview />;
+  if (step === 2) return <CrmRecordPreview />;
 
   return (
     <div className="crm-preview" aria-label="고객 일괄 배정 화면 예시">
@@ -1881,7 +1781,7 @@ function CrmPreview({ step }) {
               <strong>2명</strong> 선택
             </span>
             <span className="crm-preview__field">
-              김상담 상담사 <span aria-hidden="true">⌄</span>
+              {crmAssignedConsultant} 상담사 <span aria-hidden="true">⌄</span>
             </span>
             <span className="crm-preview__action">일괄 배정</span>
           </div>
@@ -2002,7 +1902,7 @@ function FeatureStory({ crm = false }) {
     <section
       ref={story}
       className="project-story story-shortsflow"
-      aria-label={crm ? "DIHS CRM 주요 구현" : "ShortsFlow AI 사용 흐름"}
+      aria-label={crm ? "DIHS CRM 상담 업무 흐름" : "ShortsFlow AI 사용 흐름"}
     >
       <style>{shortsFlowPreviewStyles}</style>
       {crm && <style>{crmPreviewStyles}</style>}
