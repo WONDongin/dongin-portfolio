@@ -8,7 +8,9 @@ import ParticleCore from "./ParticleCore";
 import CareerTimeline from "./CareerTimeline";
 import { SignatureIntro, SkillDeck, ProjectStory } from "./ScrollStories";
 
+// GSAP 스크롤 플러그인 등록
 gsap.registerPlugin(ScrollTrigger);
+// 프로젝트 구현 상세와 다이어그램 스타일
 const crmImplementationStyles = `
 .crm-detail-section {
   margin-bottom: clamp(66px, 9vw, 130px);
@@ -338,6 +340,7 @@ const crmImplementationStyles = `
 }
 `;
 
+// 미상담 알림 이벤트 키 구성 예시
 const notificationKeyParts = [
   ["미상담 알림", "overdue"],
   ["배정 알림 ID", "42"],
@@ -345,6 +348,7 @@ const notificationKeyParts = [
 ];
 const eventKey = notificationKeyParts.map(([, value]) => value).join(":");
 
+// CRM 구현 상세 3개와 표시할 다이어그램
 const crmImplementationCases = [
   {
     title: "같은 고객, 한 번만 배정.",
@@ -369,6 +373,7 @@ const crmImplementationCases = [
   },
 ];
 
+// 화면에 절반 이상 보이면 다이어그램 애니메이션 1회 재생
 function Workflow({ caption, variant, animate, children }) {
   const figure = useRef(null);
 
@@ -435,6 +440,7 @@ function animateAssignment(timeline, select) {
     .to(conflict, { autoAlpha: 1, y: 0, duration: 0.32 }, 1.72);
 }
 
+// 두 배정 요청의 잠금 대기와 409 충돌 처리 예시
 function AssignmentDiagram() {
   return (
     <Workflow
@@ -471,6 +477,7 @@ function AssignmentDiagram() {
   );
 }
 
+// JWT 발급부터 담당 고객 검증까지의 단계
 const crmAuthSteps = [
   {
     title: "로그인 · JWT 발급",
@@ -501,6 +508,7 @@ function animateStepFlow(timeline, select) {
     .to(outcome, { autoAlpha: 1, y: 0, duration: 0.28 }, 1.15);
 }
 
+// 담당자 변경 전후 고객 조회 권한 비교
 function AccessDiagram() {
   return (
     <Workflow
@@ -553,6 +561,7 @@ function animateNotifications(timeline, select) {
   return saved;
 }
 
+// 이벤트 키 재사용 시 알림 1건만 저장되는 예시
 function NotificationDiagram() {
   return (
     <Workflow
@@ -599,6 +608,7 @@ function NotificationDiagram() {
   );
 }
 
+// 집밥PICK 인증·이미지 업로드·CI 구현 상세
 const zipbobImplementationCases = [
   {
     title: "만료된 토큰을 갱신해 로그인 유지",
@@ -677,6 +687,7 @@ const zipbobImplementationCases = [
   },
 ];
 
+// 집밥PICK 기능별 처리 단계와 결과 표시
 function ZipbobImplementationDiagram({ caption, steps, outcome }) {
   return (
     <Workflow caption={caption} variant="zipbob" animate={animateStepFlow}>
@@ -770,6 +781,7 @@ function animateShortsExport(timeline, select) {
   });
 }
 
+// 원본 영상·추출 음성·대표 프레임 표시
 function ShortsTracksDiagram() {
   return (
     <Workflow
@@ -837,6 +849,7 @@ const shortsDetailTicks = [
   "01:00",
 ];
 
+// 자막 타임코드 기반 쇼츠 구간 선택 예시
 function ShortsCutDiagram() {
   return (
     <Workflow
@@ -876,6 +889,7 @@ function ShortsCutDiagram() {
   );
 }
 
+// MP4 영상과 JPG 썸네일 출력 예시
 function ShortsExportDiagram() {
   return (
     <Workflow
@@ -914,6 +928,7 @@ function ShortsExportDiagram() {
   );
 }
 
+// ShortsFlow AI 전처리·구간 선택·렌더링 구현 상세
 const shortsflowImplementationCases = [
   {
     category: "영상 전처리",
@@ -939,6 +954,7 @@ const shortsflowImplementationCases = [
   },
 ];
 
+// 프로젝트별 구현 상세 문구와 다이어그램 렌더링
 function ProjectImplementation({ projectId, cases }) {
   return (
     <div className="crm-detail-section" id={`${projectId}-implementation`}>
@@ -992,6 +1008,7 @@ function ProjectImplementation({ projectId, cases }) {
   );
 }
 
+// 프로젝트 소개·기술 스택·외부 링크 데이터
 const projects = [
   {
     id: "crm",
@@ -1052,6 +1069,7 @@ function ExternalLink({ href, children, ...props }) {
     </a>
   );
 }
+// 이미지 확대 모달과 배경 스크롤 제어
 function ImageViewer({ image, onClose }) {
   const dialog = useRef(null);
   useEffect(() => {
@@ -1082,6 +1100,7 @@ function ImageViewer({ image, onClose }) {
     </dialog>
   );
 }
+// 프로젝트별 담당 역할 문구
 const roleItems = {
   shortsflow: [
     ["데이터 설계", "PostgreSQL 테이블 설계 · 영상 UUID 기반 작업·결과 조회"],
@@ -1124,6 +1143,7 @@ function RoleIcon({ index }) {
     </svg>
   );
 }
+// ShortsFlow AI 시연 문구와 단계 순서
 const shortsFlowScenes = [
   {
     title: "영상 업로드",
@@ -1148,6 +1168,7 @@ const shortsFlowScenes = [
   },
 ];
 
+// 시연 화면 공통 프레임과 ShortsFlow AI 스타일
 const shortsFlowPreviewStyles = `
   .story-shortsflow { background: #131025; }
   .feature-preview-frame {
@@ -1307,6 +1328,7 @@ const shortsFlowPreviewStyles = `
   }
 `;
 
+// 업로드·분석·다운로드 단계별 샘플 화면 데이터
 const shortsFlowPreviewSteps = [
   [
     "MP4 파일 선택",
@@ -1328,6 +1350,7 @@ const shortsFlowPreviewSteps = [
   ],
 ];
 
+// 현재 단계의 영상 편집 화면 예시
 function ShortsFlowPreview({ step }) {
   const [file, action, lookup, result] = shortsFlowPreviewSteps[step];
 
@@ -1380,30 +1403,31 @@ function ShortsFlowPreview({ step }) {
   );
 }
 
+// 상담 신청 → 담당자 배정 → 상담 기록 순서
 const crmScenes = [
   {
-    title: "고객 일괄 배정",
-    heading: "여러 고객을 선택해\n한 상담사에게 배정합니다.",
-    description:
-      "미배정 고객을 최대 100명까지 한 번에 배정합니다.\n비관적 락으로 동시 요청을 제어하고, 충돌 시 전체 배정을 취소합니다.",
-    stack: "JPA PESSIMISTIC_WRITE · @Transactional · PostgreSQL",
+    title: "상담 신청",
+    heading: "고객이 관심 과정을 선택해\n상담을 신청합니다.",
+    description: "이름과 연락처, 관심 과정을 입력하면\n상담 신청이 접수됩니다.",
+    stack: "고객 · 기본 정보 입력 · 관심 과정 선택",
   },
   {
-    title: "담당 고객 접근 제어",
-    heading: "로그인한 상담사는\n자신의 담당 고객만 봅니다.",
+    title: "담당자 배정",
+    heading: "관리자가 미배정 고객을\n담당 상담사에게 배정합니다.",
     description:
-      "로그인 후 서버가 역할과 현재 담당자를 확인합니다.\n담당자가 바뀌면 이전 상담사의 고객 접근도 제한됩니다.",
-    stack: "Spring Security · JWT · HttpOnly Cookie",
+      "고객 목록에서 미배정 고객을 확인하고,\n여러 고객을 한 상담사에게 일괄 배정할 수 있습니다.",
+    stack: "관리자 · 고객 목록 · 일괄 배정",
   },
   {
-    title: "미상담 고객 자동 알림",
-    heading: "놓치기 쉬운 상담 업무를\n자동으로 확인합니다.",
+    title: "상담 기록",
+    heading: "상담사가 담당 고객의\n상담 결과를 기록합니다.",
     description:
-      "24시간 이상 미배정 고객과 3일 이상 미상담 고객을 탐지합니다.\n스케줄러의 반복 실행에도 이벤트 키로 중복 알림을 방지합니다.",
-    stack: "Spring Scheduler · Spring Data JPA · PostgreSQL",
+      "담당 고객의 이전 상담 이력을 확인하고,\n상담 결과와 다음에 안내할 내용을 남깁니다.",
+    stack: "상담사 · 담당 고객 조회 · 상담 이력 관리",
   },
 ];
 
+// CRM 시연 화면과 작은 화면 대응 스타일
 const crmPreviewStyles = `
   .crm-preview {
     container-type: inline-size;
@@ -1561,138 +1585,67 @@ const crmPreviewStyles = `
   .crm-preview__pager { display: flex; justify-content: center; gap: .65em; margin-top: .65em; }
   .crm-preview__pager span { display: grid; place-items: center; min-width: 2em; padding: .4em; color: #526175; }
   .crm-preview__pager .current { background: #e9f1ff; color: #1962d3; border-radius: .4em; font-weight: 700; }
-  .crm-preview__login {
+  .crm-preview__application {
     display: grid;
-    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
     min-height: 100%;
-    font-size: clamp(8px, 1.8cqw, 13px);
+    font-size: clamp(7px, 1.6cqw, 12px);
     background: #fff;
   }
-  .crm-preview__login-brand {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+  .crm-preview__application-intro {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 1em;
-    padding: 9% 8%;
+    padding: 1.5em 1.25em;
     color: #fff;
-    background: linear-gradient(145deg, #0863fa, #1230b0);
+    background:
+      radial-gradient(circle at 108% 88%, #ffffff22 0 31%, transparent 32%),
+      linear-gradient(145deg, #0863fa, #1230b0);
   }
-  .crm-preview__login-brand::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    width: 180%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #ffffff0c;
-    top: 13%;
-    left: 45%;
-  }
-  .crm-preview__login-brand .crm-preview__brand em { color: inherit; }
-  .crm-preview__login-brand .crm-preview__brand b { background: #ffffff24; }
-  .crm-preview__login-brand strong {
+  .crm-preview__application-intro .crm-preview__brand em { color: inherit; }
+  .crm-preview__application-intro .crm-preview__brand b { background: #ffffff24; }
+  .crm-preview__application-intro > div > strong {
     display: block;
-    font-weight: 800;
     font-size: 1.85em;
-    letter-spacing: -.045em;
-    line-height: 1.45;
+    line-height: 1.3;
+    letter-spacing: -.04em;
   }
-  .crm-preview__login-brand p { margin: .9em 0 0; color: #e2eeff; font-size: .95em; }
-  .crm-preview__login-brand small { color: #e2eeff; font-size: .8em; }
-  .crm-preview__login-form {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: .7em;
-    padding: 7% 12%;
+  .crm-preview__application-intro p { margin: .75em 0 0; color: #e2eeff; }
+  .crm-preview__application-form {
+    display: grid;
+    align-content: center;
+    gap: 1em;
+    padding: 1.3em;
   }
-  .crm-preview__login-form .crm-preview__title { font-size: 2em; }
-  .crm-preview__login-form .crm-preview__description { margin: -.7em 0 .6em; }
-  .crm-preview__login-form .crm-preview__field { padding: .65em .6em; }
-  .crm-preview__login-form .crm-preview__action { margin-top: .35em; }
-  .crm-preview__login-form small { color: #66768b; }
-  .crm-preview__login-form .crm-preview__link { color: #1962d3; font-size: .9em; }
-  .crm-preview__notifications {
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
-    background: #f1f2f4;
+  .crm-preview__application-form .crm-preview__description { margin-bottom: 0; }
+  .crm-preview__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55em;
   }
-  .crm-preview__notifications .crm-preview__body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .crm-preview__bell {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    color: #43536a;
-    margin-left: .3em;
-  }
-  .crm-preview__bell svg { width: 1.65em; height: 1.65em; }
-  .crm-preview__bell i {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: .55em;
-    height: .55em;
-    border-radius: 50%;
-    background: #1962d3;
-    border: 1px solid white;
-  }
-  .crm-preview__notification-panel {
-    align-self: flex-end;
-    width: min(100%, 440px);
-    border: 1px solid #e1e6ef;
-    border-radius: .8em;
-    background: #fff;
-    box-shadow: 0 8px 24px #152e491a;
-    padding: 1em;
-  }
-  .crm-preview__notification-heading,
-  .crm-preview__notification-footer {
+  .crm-preview__fields [data-wide] { grid-column: 1 / -1; }
+  .crm-preview__application-form > .crm-preview__action,
+  .crm-preview__record-panel > .crm-preview__action { justify-self: end; }
+  .crm-preview__record-summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: .5em;
+    gap: .6em;
+    margin-bottom: .7em;
   }
-  .crm-preview__notification-heading {
-    padding: .2em .2em .7em;
-    border-bottom: 1px solid #e8ecf1;
-  }
-  .crm-preview__notification-heading strong { font-size: 1.35em; }
-  .crm-preview__notification-heading span,
-  .crm-preview__notification-date { color: #758296; font-size: .9em; }
-  .crm-preview__notification-item {
-    position: relative;
-    padding: .8em 1.8em .8em .4em;
-    border-bottom: 1px solid #e8ecf1;
-  }
-  .crm-preview__notification-type {
-    color: #1962d3;
-    font-weight: 700;
+  .crm-preview__record-summary span { color: #536176; }
+  .crm-preview__record-panel { display: grid; gap: .55em; }
+  .crm-preview__record-note {
     display: block;
-    font-size: .95em;
+    white-space: normal;
+    min-height: 2.8em;
   }
-  .crm-preview__notification-message { display: block; margin: .35em 0; }
-  .crm-preview__notification-remove {
-    position: absolute;
-    top: .8em;
-    right: .25em;
-    color: #758296;
-  }
-  .crm-preview__notification-footer { padding: .7em .2em .1em; color: #536176; }
   @container (max-width: 440px) {
     .crm-preview__top nav span:not(.current) { display: none; }
     .crm-preview__contact { display: none; }
     .crm-preview__filters { grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)) auto; }
     .crm-preview__filters .crm-preview__field { overflow: hidden; }
-    .crm-preview__login-form { padding: 10% 11%; }
-    .crm-preview__login-brand { gap: 1.5em; }
   }
 `;
 
@@ -1719,135 +1672,111 @@ function CrmFilter({ label, value, select = false }) {
   );
 }
 
+// CRM 세 장면에서 이어지는 샘플 고객 정보
 const crmSampleCustomers = [
-  ["김서연", "010-***-1234", "백엔드"],
+  ["원동인", "010-***-1234", "백엔드"],
   ["이준호", "010-***-5678", "프론트엔드"],
   ["박지민", "010-***-9012", "백엔드"],
   ["최유나", "010-***-3456", "백엔드"],
 ];
 
-function CrmNotificationPreview() {
-  const alerts = [
-    [
-      "미상담 고객",
-      "김서연 고객의 상담 기록이 3일 이상 없습니다.",
-      "2026-12-01 10:00",
-    ],
-    [
-      "미배정 고객",
-      "이준호 고객이 24시간 이상 미배정 상태입니다.",
-      "2026-12-01 10:00",
-    ],
-    [
-      "신규 상담 신청",
-      "박지민 고객이 상담을 신청했습니다.",
-      "2026-12-01 09:40",
-    ],
-  ];
+const [crmApplicant, crmApplicantContact, crmApplicantCourse] =
+  crmSampleCustomers[0];
+const crmAssignedConsultant = "김상담";
 
+// 고객의 기본 정보와 관심 과정 입력 예시
+function CrmApplicationPreview() {
   return (
-    <div className="crm-preview" aria-label="DIHS CRM 관리자 알림 목록 예시">
-      <div className="crm-preview__notifications">
-        <div className="crm-preview__top">
+    <div className="crm-preview" aria-label="DIHS CRM 상담 신청 화면 예시">
+      <div className="crm-preview__application">
+        <div className="crm-preview__application-intro">
           <CrmBrand />
-          <nav aria-label="CRM 메뉴 예시">
-            <span className="current">대시보드</span>
-            <span>사용자 관리</span>
-            <span>고객 관리</span>
-          </nav>
-          <span className="crm-preview__identity">관리자 · 로그아웃</span>
-          <span className="crm-preview__bell" aria-label="읽지 않은 알림 있음">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
-            </svg>
-            <i aria-hidden="true" />
-          </span>
-        </div>
-        <div className="crm-preview__body">
-          <strong className="crm-preview__title">대시보드</strong>
-          <p className="crm-preview__description">
-            고객 상담 현황을 확인합니다.
-          </p>
-          <div className="crm-preview__notification-panel">
-            <div className="crm-preview__notification-heading">
-              <strong>알림</strong>
-              <span>전체 {alerts.length}건</span>
-            </div>
-            {alerts.map(([type, message, date]) => (
-              <div className="crm-preview__notification-item" key={message}>
-                <span className="crm-preview__notification-type">{type}</span>
-                <span className="crm-preview__notification-message">
-                  {message}
-                </span>
-                <span className="crm-preview__notification-date">{date}</span>
-                <span
-                  className="crm-preview__notification-remove"
-                  aria-hidden="true"
-                >
-                  ×
-                </span>
-              </div>
-            ))}
-            <div className="crm-preview__notification-footer">
-              <span>이전　1 / 1　다음</span>
-              <span>알림 전체 삭제</span>
-            </div>
+          <div>
+            <strong>교육 상담 신청</strong>
+            <p>궁금한 과정에 대해 상담을 신청해 보세요.</p>
           </div>
+        </div>
+        <div className="crm-preview__application-form">
+          <div>
+            <strong className="crm-preview__title">상담 신청</strong>
+            <p className="crm-preview__description">
+              기본 정보와 관심 과정을 입력해 주세요.
+            </p>
+          </div>
+          <div className="crm-preview__fields">
+            <strong data-wide>기본 정보</strong>
+            <CrmFilter label="이름" value={crmApplicant} />
+            <CrmFilter label="연락처" value={crmApplicantContact} />
+            <CrmFilter label="생년월일" value="2000-05-12" />
+            <strong data-wide>상담 정보</strong>
+            <CrmFilter label="관심 과정" value={crmApplicantCourse} select />
+          </div>
+          <span className="crm-preview__action">상담 신청하기</span>
         </div>
       </div>
     </div>
   );
 }
 
-function CrmPreview({ step }) {
-  if (step === 2) return <CrmNotificationPreview />;
-  if (step === 1) {
-    return (
-      <div className="crm-preview" aria-label="DIHS CRM 로그인 화면 예시">
-        <div className="crm-preview__login">
-          <div className="crm-preview__login-brand">
-            <CrmBrand />
-            <div>
-              <strong>
-                상담의 시작부터,
-                <br />
-                다음 단계까지.
-              </strong>
-              <p>
-                고객과의 대화에 집중하세요.
-                <br />
-                상담 관리는 DIHS CRM이 함께합니다.
-              </p>
-            </div>
-            <small>교육 상담 고객 관리 시스템</small>
-          </div>
-          <div className="crm-preview__login-form">
-            <strong className="crm-preview__title">로그인</strong>
-            <p className="crm-preview__description">
-              관리자·상담사 계정으로 시작하세요.
-            </p>
-            <CrmFilter label="이메일" value="consultant@example.com" />
-            <CrmFilter label="비밀번호" value="••••••••" />
-            <span className="crm-preview__action">로그인</span>
-            <small>
-              계정이 필요하거나 로그인이 어려우신가요?
-              <br />
-              시스템 관리자에게 문의해 주세요.
-            </small>
-            <span className="crm-preview__link">상담 신청하기 →</span>
-          </div>
+// 상담사의 고객 이력 조회와 새 상담 기록 예시
+function CrmRecordPreview() {
+  return (
+    <div
+      className="crm-preview"
+      aria-label="DIHS CRM 상담사 상담 기록 화면 예시"
+    >
+      <div className="crm-preview__top">
+        <CrmBrand />
+        <nav aria-label="CRM 메뉴 예시">
+          <span>대시보드</span>
+          <span className="current">고객 관리</span>
+        </nav>
+        <span className="crm-preview__identity">
+          상담사 {crmAssignedConsultant} · 로그아웃
+        </span>
+      </div>
+      <div className="crm-preview__body">
+        <strong className="crm-preview__title">고객 상세</strong>
+        <p className="crm-preview__description">
+          담당 고객의 상담 이력을 확인하고 새 상담을 기록합니다.
+        </p>
+        <div className="crm-preview__panel crm-preview__record-summary">
+          <strong>{crmApplicant} 고객</strong>
+          <span>관심 과정 · {crmApplicantCourse}</span>
+        </div>
+        <div className="crm-preview__panel crm-preview__record-panel">
+          <strong>최근 상담 이력</strong>
+          <table className="crm-preview__table">
+            <thead>
+              <tr>
+                <th>상담일</th>
+                <th>유형</th>
+                <th>결과</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2026-12-02</td>
+                <td>전화</td>
+                <td>백엔드 과정 안내</td>
+              </tr>
+            </tbody>
+          </table>
+          <strong>새 상담 기록</strong>
+          <span className="crm-preview__field crm-preview__record-note">
+            개강 일정과 수강 신청 방법을 안내함.
+          </span>
+          <span className="crm-preview__action">상담 기록 저장</span>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
+}
+
+// CRM 단계별 화면 선택과 관리자 일괄 배정 화면
+function CrmPreview({ step }) {
+  if (step === 0) return <CrmApplicationPreview />;
+  if (step === 2) return <CrmRecordPreview />;
 
   return (
     <div className="crm-preview" aria-label="고객 일괄 배정 화면 예시">
@@ -1881,7 +1810,7 @@ function CrmPreview({ step }) {
               <strong>2명</strong> 선택
             </span>
             <span className="crm-preview__field">
-              김상담 상담사 <span aria-hidden="true">⌄</span>
+              {crmAssignedConsultant} 상담사 <span aria-hidden="true">⌄</span>
             </span>
             <span className="crm-preview__action">일괄 배정</span>
           </div>
@@ -1940,6 +1869,7 @@ function CrmPreview({ step }) {
   );
 }
 
+// CRM·ShortsFlow AI 시연 화면과 단계 선택 공통 처리
 function FeatureStory({ crm = false }) {
   const scenes = crm ? crmScenes : shortsFlowScenes;
   const story = useRef(null);
@@ -1948,6 +1878,7 @@ function FeatureStory({ crm = false }) {
   const scene = scenes[step];
   const [firstLine, secondLine] = scene.heading.split("\n");
 
+  // 스크롤 진행률을 시연 단계로 변환
   useEffect(() => {
     const section = story.current;
     const panel = sticky.current;
@@ -1983,6 +1914,7 @@ function FeatureStory({ crm = false }) {
     };
   }, [scenes]);
 
+  // 탭 클릭 시 선택 단계와 해당 스크롤 위치 동기화
   function selectStep(index) {
     setStep(index);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2002,7 +1934,7 @@ function FeatureStory({ crm = false }) {
     <section
       ref={story}
       className="project-story story-shortsflow"
-      aria-label={crm ? "DIHS CRM 주요 구현" : "ShortsFlow AI 사용 흐름"}
+      aria-label={crm ? "DIHS CRM 상담 업무 흐름" : "ShortsFlow AI 사용 흐름"}
     >
       <style>{shortsFlowPreviewStyles}</style>
       {crm && <style>{crmPreviewStyles}</style>}
@@ -2074,8 +2006,10 @@ function FeatureStory({ crm = false }) {
   );
 }
 
+// 담당 역할·구현 상세·서비스 링크 구성
 function ProjectCards({ project: p }) {
   const ref = useRef(null);
+  // 역할 카드가 화면에 들어오면 등장 효과 적용
   useEffect(() => {
     const items = ref.current.querySelectorAll(".airy-item");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2198,6 +2132,7 @@ function ProjectCards({ project: p }) {
     </section>
   );
 }
+// 마우스 사용 환경에서만 커스텀 커서 표시
 function SoftCursor() {
   const ref = useRef(null);
   useEffect(() => {
@@ -2229,10 +2164,12 @@ function SoftCursor() {
     </div>
   );
 }
+// 포트폴리오 전체 레이아웃과 공통 상태 관리
 function App() {
   const app = useRef(null),
     [image, setImage] = useState(null),
     [menu, setMenu] = useState(false);
+  // 메인 화면과 스크롤 애니메이션 초기화
   useEffect(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -2353,6 +2290,7 @@ function App() {
       <a className="skip" href="#work">
         프로젝트로 건너뛰기
       </a>
+      {/* 상단 내비게이션과 모바일 메뉴 */}
       <header className="site-header frame">
         <a href="#top" className="brand" aria-label="원동인 홈">
           Dongin<span className="brand-period">.</span>
@@ -2385,6 +2323,7 @@ function App() {
         </nav>
       </header>
       <main>
+        {/* 메인 소개와 파티클 배경 */}
         <section id="top" className="hero frame" aria-labelledby="hero-title">
           <div className="hero-core">
             <ParticleCore />
@@ -2423,6 +2362,7 @@ function App() {
           </div>
         </section>
         <SkillDeck />
+        {/* 프로젝트 목록과 시연 섹션 */}
         <section id="work" className="work" aria-labelledby="work-title">
           <div className="work-heading frame">
             <div className="code-art" aria-hidden="true">
@@ -2497,6 +2437,7 @@ function App() {
             );
           })}
         </section>
+        {/* 경력·프로젝트·교육 타임라인 */}
         <CareerTimeline />
         <section
           id="contact"
@@ -2584,4 +2525,5 @@ function App() {
     </div>
   );
 }
+// React 앱을 루트 요소에 렌더링
 createRoot(document.getElementById("root")).render(<App />);

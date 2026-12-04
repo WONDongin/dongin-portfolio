@@ -101,6 +101,7 @@ const history = [
     icon: 2,
   },
 ].sort((a, b) => b.end - a.end || b.start - a.start);
+// 번호별 타임라인 SVG 아이콘 선택
 function TimelineIcon({ index }) {
   return (
     <svg
@@ -129,8 +130,10 @@ function TimelineIcon({ index }) {
     </svg>
   );
 }
+// 개발자 소개·기술 스택·경력 타임라인 구성
 export default function CareerTimeline() {
   const ref = useRef(null);
+  // 스크롤에 맞춰 진행선과 현재 경력 카드 갱신
   useEffect(() => {
     const root = ref.current,
       items = [...root.querySelectorAll(".career-entry")],
@@ -154,6 +157,7 @@ export default function CareerTimeline() {
       });
       items.forEach((el, i) => el.classList.toggle("is-current", i === active));
     };
+    // 여러 이벤트를 프레임당 한 번으로 묶어 계산
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
@@ -164,6 +168,7 @@ export default function CareerTimeline() {
     const ro = new ResizeObserver(queue);
     ro.observe(root);
     queue();
+    // 애니메이션 프레임·감시자·이벤트 해제
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
