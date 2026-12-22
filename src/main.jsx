@@ -12,6 +12,12 @@ import { SignatureIntro, SkillDeck, ProjectStory } from "./ScrollStories";
 gsap.registerPlugin(ScrollTrigger);
 // 프로젝트 구현 상세와 다이어그램 스타일
 const crmImplementationStyles = `
+.project-ecommerce .project-heading h3 {
+  font-size: clamp(2.25rem, 6.5vw, 6.25rem);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .crm-detail-section {
   margin-bottom: clamp(66px, 9vw, 130px);
   scroll-margin-top: 36px;
@@ -955,11 +961,12 @@ const shortsflowImplementationCases = [
 ];
 
 // 프로젝트별 구현 상세 문구와 다이어그램 렌더링
-function ProjectImplementation({ projectId, cases }) {
+function ProjectImplementation({ projectId, cases, heading = "구현 상세" }) {
   return (
     <div className="crm-detail-section" id={`${projectId}-implementation`}>
       <h5>
-        <small>02</small>구현 상세
+        <small>02</small>
+        {heading}
       </h5>
       <ol className="crm-detail-list">
         {cases.map(
@@ -1008,8 +1015,80 @@ function ProjectImplementation({ projectId, cases }) {
   );
 }
 
+// 이커머스 운영 자동화 설계 상세 (개발 중)
+const ecommerceImplementationCases = [
+  {
+    title: "여러 채널의 데이터를 하나의 운영 흐름으로",
+    category: "데이터 통합·예외 탐지",
+    technical: "PostgreSQL · Flyway · Spring Batch",
+    description:
+      "외부 채널의 주문·반품·환불 데이터를 통합하고, 정해진 비즈니스 규칙으로 예외 후보를 탐지하는 구조를 설계합니다.",
+    steps: [
+      { title: "데이터 수집", detail: "채널별 주문·반품·환불 데이터 수집" },
+      { title: "데이터 통합", detail: "공통 데이터 모델에 매핑하여 저장" },
+      {
+        title: "예외 탐지",
+        detail: "Spring Batch로 반품 입고·환불 기한·환불 기록 확인",
+      },
+      { title: "후보 생성", detail: "조건을 충족한 주문을 예외 후보로 등록" },
+    ],
+    outcome: "AI 호출 전에 명확한 규칙으로 분석할 대상을 선별하는 설계입니다.",
+  },
+  {
+    title: "운영 서비스와 AI 분석 워커의 역할 분리",
+    category: "비동기 처리·AI Agent",
+    technical: "Amazon SQS · Spring AI · Tool Calling",
+    description:
+      "운영 서비스는 분석 요청을 발행하고, 분리된 AI 워커는 필요한 도구를 통해 근거를 조회하고 처리안을 작성하도록 설계합니다.",
+    steps: [
+      { title: "분석 요청", detail: "예외 후보 ID를 SQS에 전달" },
+      {
+        title: "워커 수신",
+        detail: "메시지를 수신하고 분석 작업·중복 여부 확인",
+      },
+      {
+        title: "근거 조회",
+        detail: "Spring AI Tool Calling 요청에 따라 주문·반품·환불 조회",
+      },
+      { title: "처리안 작성", detail: "분석 근거와 권장 조치를 결과로 저장" },
+    ],
+    outcome:
+      "운영 요청과 AI 분석 부하를 분리하고 메시지 재처리에도 대비하는 설계입니다.",
+  },
+  {
+    title: "AI의 판단과 실제 업무 실행 사이에 승인 단계",
+    category: "검토·승인·실행",
+    technical: "Human-in-the-loop · Transaction · Audit Log",
+    description:
+      "AI의 분석 결과는 제안으로 저장하고, 운영자가 근거를 확인한 후 승인한 작업만 실행하도록 설계합니다.",
+    steps: [
+      { title: "분석 결과 조회", detail: "운영자가 근거와 권장 처리안 확인" },
+      { title: "운영자 검토", detail: "승인 또는 반려 및 사유 기록" },
+      {
+        title: "업무 실행",
+        detail: "승인된 요청만 비즈니스 규칙을 재검증하여 처리",
+      },
+      { title: "이력 저장", detail: "검토 결과·실행 상태·감사 로그 기록" },
+    ],
+    outcome:
+      "AI가 직접 환불을 실행하지 않고 서버의 검증과 운영자 승인으로 실행을 통제하는 설계입니다.",
+  },
+];
+
 // 프로젝트 소개·기술 스택·외부 링크 데이터
 const projects = [
+  {
+    id: "ecommerce",
+    name: "E-commerce AI Operations Platform",
+    category: "기업용 이커머스 업무 자동화 · 개발 중",
+    stack:
+      "Java · Spring Boot · Spring Batch · Spring AI · Amazon SQS · PostgreSQL · Next.js",
+    summary: "반복되는 운영 업무,\n규칙과 AI로 자동화하는 흐름.",
+    description:
+      "다채널 주문·반품·환불 데이터를 통합하고, 예외 탐지부터 AI 분석, 운영자 검토·승인 및 실행까지 연결하는 플랫폼을 설계·개발하고 있습니다.",
+    repo: "https://github.com/WONDongin/ecommerce-order-exception",
+    inProgress: true,
+  },
   {
     id: "crm",
     name: "DIHS CRM",
@@ -1102,6 +1181,24 @@ function ImageViewer({ image, onClose }) {
 }
 // 프로젝트별 담당 역할 문구
 const roleItems = {
+  ecommerce: [
+    [
+      "서비스 아키텍처",
+      "Order 운영 서비스 · AI 분석 워커 분리 · 내부 API 설계",
+    ],
+    [
+      "데이터 설계",
+      "PostgreSQL 스키마 분리 · Flyway 마이그레이션 · 통합 데이터 모델",
+    ],
+    [
+      "업무 분석 자동화",
+      "Spring Batch 예외 탐지 · SQS 비동기 처리 · Spring AI Tool Calling 설계",
+    ],
+    [
+      "운영 화면·실행 제어",
+      "Next.js 운영 화면 · 근거 조회 · 승인·반려 및 실행 이력 설계",
+    ],
+  ],
   shortsflow: [
     ["데이터 설계", "PostgreSQL 테이블 설계 · 영상 UUID 기반 작업·결과 조회"],
     ["영상 처리 API", "FastAPI · FFmpeg 음성·프레임 추출 및 쇼츠 렌더링"],
@@ -2036,10 +2133,12 @@ function ProjectCards({ project: p }) {
       aria-label={p.name + " 구현 상세"}
     >
       <header className="airy-heading">
-        <h4>직접 만든 부분들</h4>
+        <h4>{p.inProgress ? "설계하고 있는 부분들" : "직접 만든 부분들"}</h4>
         <span>
           {p.name}
-          {p.id !== "shortsflow" && " / 2인 협업"}
+          {p.inProgress
+            ? " / 개인 프로젝트 · 개발 중"
+            : p.id !== "shortsflow" && " / 2인 협업"}
         </span>
       </header>
       <div className="airy-row">
@@ -2060,7 +2159,13 @@ function ProjectCards({ project: p }) {
           ))}
         </div>
       </div>
-      {p.id === "shortsflow" ? (
+      {p.id === "ecommerce" ? (
+        <ProjectImplementation
+          projectId={p.id}
+          cases={ecommerceImplementationCases}
+          heading="아키텍처 설계 상세"
+        />
+      ) : p.id === "shortsflow" ? (
         <ProjectImplementation
           projectId={p.id}
           cases={shortsflowImplementationCases}
@@ -2102,7 +2207,9 @@ function ProjectCards({ project: p }) {
         <div>
           <h6>{p.name}</h6>
           <span className="deploy-status">
-            {p.liveUrl ? (
+            {p.inProgress ? (
+              "설계 및 개발 진행 중 · GitHub에서 개발 과정 확인"
+            ) : p.liveUrl ? (
               <>
                 서비스 운영 중
                 <br />
@@ -2115,7 +2222,8 @@ function ProjectCards({ project: p }) {
           </span>
         </div>
         <div className="destination-actions">
-          {!p.liveUrl &&
+          {!p.inProgress &&
+            !p.liveUrl &&
             (p.videoUrl ? (
               <ExternalLink href={p.videoUrl}>시연 영상 ↗</ExternalLink>
             ) : (
@@ -2412,7 +2520,7 @@ function App() {
               >
                 <div className="project-heading frame">
                   <span className="chapter-number reveal">
-                    0{index + 1}
+                    {String(index).padStart(2, "0")}
                     <small> / PROJECT</small>
                   </span>
                   <h3 className="reveal" id={p.id + "-title"}>
@@ -2427,7 +2535,7 @@ function App() {
                     <span className="sr-only">{p.name} GitHub 새 창</span>
                   </ExternalLink>
                 </div>
-                {p.id !== "zipbob" ? (
+                {p.id === "crm" || p.id === "shortsflow" ? (
                   <FeatureStory crm={p.id === "crm"} />
                 ) : (
                   <ProjectStory project={p} />

@@ -170,6 +170,29 @@ export function SkillDeck() {
 }
 // 프로젝트별 3단계 시연 문구와 탭 이름
 const scenes = {
+  ecommerce: [
+    [
+      "01 / DETECT",
+      "흩어진 주문 데이터에서,\n처리가 필요한 건을 찾다",
+      "여러 판매 채널의 주문·반품·환불 정보를 통합하고, 규칙 기반으로 환불 누락 의심 건을 탐지하는 구조를 설계합니다.",
+      "PostgreSQL · Flyway · Spring Batch",
+      "데이터 통합·탐지",
+    ],
+    [
+      "02 / ANALYZE",
+      "예외 주문의 원인을,\nAI가 근거와 함께 분석",
+      "SQS로 분석 요청을 전달하고 AI 워커는 Spring AI Tool Calling을 통해 필요한 정보를 조회해 처리안을 작성하는 구조입니다.",
+      "Amazon SQS · Spring AI · Tool Calling",
+      "AI 업무 분석",
+    ],
+    [
+      "03 / APPROVE",
+      "AI는 제안하고,\n운영자는 검토·승인",
+      "운영자가 분석 근거와 처리안을 확인하고 승인된 요청만 서버가 검증 후 실행하도록 설계합니다.",
+      "Human-in-the-loop · Transaction · Audit Log",
+      "검토·승인·실행",
+    ],
+  ],
   crm: [
     [
       "01 / REQUEST",
@@ -460,6 +483,103 @@ function BrowserDemo({ id, step }) {
     </div>
   );
 } // taste-skill-ignore: reference-directed numbered tickets and functional sample interface indicators.
+// 이커머스 운영 자동화 3단계 설계 예시 화면 (샘플 데이터)
+function EcommercePreview({ step }) {
+  const titles = ["환불 누락 예외 후보", "AI 분석 결과", "운영자 검토 및 실행"];
+  const states = ["검토 대상", "분석 완료 예시", "승인 대기 예시"];
+  return (
+    <div className="demo-browser" aria-label="이커머스 운영 플랫폼 설계 예시">
+      <div className="browser-bar">
+        <i />
+        <i />
+        <i />
+        <span>E-commerce / Operations</span>
+      </div>
+      <div className="dashboard-body" key={step}>
+        <aside>
+          <strong>Commerce.</strong>
+          <span>Dashboard</span>
+          <b>예외 관리</b>
+          <span>AI 분석</span>
+          <span>검토 이력</span>
+        </aside>
+        <div className="demo-content">
+          <small>WORKSPACE / ORDER OPERATIONS</small>
+          <h4>{titles[step]}</h4>
+          <div className="demo-person">
+            <span className="avatar" aria-hidden="true">
+              O
+            </span>
+            <div>
+              <strong>ORD-1042</strong>
+              <small>반품 입고 · 환불 누락 의심</small>
+            </div>
+            <span className="demo-status">{states[step]}</span>
+          </div>
+          {step === 0 ? (
+            <div className="mock-form">
+              <div>
+                <span>반품 상태</span>
+                <strong>입고 완료</strong>
+              </div>
+              <div>
+                <span>환불 기한</span>
+                <strong>초과</strong>
+              </div>
+              <div>
+                <span>환불 기록</span>
+                <strong>없음</strong>
+              </div>
+              <div className="demo-event">
+                규칙 충족 → 예외 후보 등록 <b>✓</b>
+              </div>
+            </div>
+          ) : step === 1 ? (
+            <>
+              <div className="assignment">
+                <span>SQS</span>
+                <b>→</b>
+                <strong>AI 분석 워커</strong>
+              </div>
+              <div className="mock-form">
+                <div>
+                  <span>조회 근거</span>
+                  <strong>반품 이력 · 환불 기록</strong>
+                </div>
+                <div>
+                  <span>권장 처리안</span>
+                  <strong>환불 검토 요청</strong>
+                </div>
+              </div>
+              <div className="demo-event">
+                분석 근거와 처리안 저장 <b>✓</b>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="timeline-demo">
+                <p>
+                  <i />
+                  AI 분석 결과 제출<small>처리안 작성</small>
+                </p>
+                <p className="current">
+                  <i />
+                  운영자 검토<small>승인 대기</small>
+                </p>
+                <p>
+                  <i />
+                  승인 후 서버 검증·실행<small>설계 단계</small>
+                </p>
+              </div>
+              <div className="demo-event">승인된 요청만 실행 · 이력 저장</div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // 프로젝트 소개 문구와 시연 화면을 단계별로 표시
 export function ProjectStory({ project }) {
   const ref = useRef(null),
@@ -557,21 +677,27 @@ export function ProjectStory({ project }) {
         </div>
         <div className="device-stage">
           <span className="stage-word" aria-hidden="true">
-            {project.id === "zipbob"
-              ? "PICK."
-              : project.id === "crm"
-                ? "CONNECT."
-                : "GROW."}
+            {project.id === "ecommerce"
+              ? "OPS."
+              : project.id === "zipbob"
+                ? "PICK."
+                : project.id === "crm"
+                  ? "CONNECT."
+                  : "GROW."}
           </span>
           <div className={"device-tilt step-" + step}>
             {project.id === "zipbob" ? (
               <Phone step={step} />
+            ) : project.id === "ecommerce" ? (
+              <EcommercePreview step={step} />
             ) : (
               <BrowserDemo id={project.id} step={step} />
             )}
           </div>
           <span className="example-label">
-            기능 흐름을 설명하기 위한 예시 UI · 샘플 데이터
+            {project.id === "ecommerce"
+              ? "설계 예시 UI · 샘플 데이터 · 개발 중"
+              : "기능 흐름을 설명하기 위한 예시 UI · 샘플 데이터"}
           </span>
         </div>
       </div>
